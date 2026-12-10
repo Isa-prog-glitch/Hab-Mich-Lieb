@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Was brauchst du heute?</title>
+<meta name="claude:search" content="Eine kleine Selbstfürsorge-App mit drei illustrierten Auswahlkarten: Akzeptanz für das eigene Gewicht, Selbstliebe und positive Gedanken. Nach dem Antippen erscheint bildschirmfüllend ein Impuls nach dem anderen – Affirmationen, Übungen, Fragen und Reality-Checks –, jeder mit einer eigenen hellen, flächigen Illustration mit kräftigen Konturen. Wie ein Affirmations-Kartendeck zum Durchblättern, mit Merkfunktion.">
+<meta name="theme-color" content="#fffaf6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, verspielt, ermutigend – wie eine gute Freundin
+   IDEA: ein Kartendeck aus dem Achtsamkeitsregal, jede Karte ein eigenes kleines Siebdruck-Poster
+   PICTURE: 46 eigene Motive, flächig, helle Pastelle, kräftige Konturen, feines Druckkorn
+   COLOUR+TYPE: helle Pastellgründe (Pfirsich, Vanille, Minze, Flieder, Rosé, Himmel); Tinte #3a2f48; Fraunces + Outfit
+   LAYOUT: Start = drei Poster-Karten; Impuls = Vollbild, Karte oben (Handy) bzw. links (Desktop) */
+:root{color-scheme:light;--bg:#fffaf6;--ink:#3a2f48;--i:#3a2f48;--paper:#fff;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #6aa8ff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{height:100dvh;display:flex;flex-direction:column;gap:18px;max-width:480px;margin:0 auto;padding:max(22px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom))}
+.hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#home h1{font-size:clamp(32px,9vw,40px)}
+.sub{margin:6px 0 0;opacity:.75;font-size:16px}
+.fav{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:2.5px solid var(--i);border-radius:99px;background:#fff;font-weight:600;font-size:15px}
+.fav svg path{fill:#ff7f9e}
+.picks{flex:1;min-height:0;display:grid;grid-template-rows:repeat(3,minmax(140px,1fr));gap:14px}
+.pick{position:relative;overflow:hidden;padding:0;text-align:left;color:var(--i);border:3px solid var(--i);border-radius:26px;box-shadow:4px 4px 0 var(--i);touch-action:manipulation;transition:transform .15s}
+.pick:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--i)}
+.pick svg{position:absolute;top:0;bottom:0;left:36%;width:64%;height:100%}
+.pick::after{content:"";position:absolute;inset:0;background:var(--grain);mix-blend-mode:multiply;pointer-events:none}
+.pick span{position:relative;display:flex;flex-direction:column;justify-content:center;height:100%;width:60%;padding:16px 18px}
+.pick small{font-size:15px;font-weight:600}
+.pick b{margin-top:2px;font:700 clamp(21px,6vw,26px)/1.1 Fraunces,Georgia,serif;text-wrap:balance}
+@media(min-width:520px){body{background:#f3ede8}#home{background:var(--bg)}}
+</style>
+<main id="home">
+  <div class="hd">
+    <div>
+      <h1>Was brauchst du heute?</h1>
+      <p class="sub">Tipp an, was dir gerade guttut.</p>
+    </div>
+    <button class="fav" id="favBtn" hidden aria-label="Gemerkte Impulse öffnen"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.8 2.5 12.3 2.5 8.8 2.5 6 4.7 3.8 7.4 3.8c1.9 0 3.6 1.1 4.6 2.7 1-1.6 2.7-2.7 4.6-2.7 2.7 0 4.9 2.2 4.9 5 0 3.5-2.5 7-9.5 11.7Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg><span id="favN"></span></button>
+  </div>
+  <div class="picks" id="picks"></div>
+</main>
+
+<style>
+#view{position:fixed;top:0;bottom:0;left:50%;width:min(100%,480px);transform:translateX(-50%);display:none;flex-direction:column;overflow:hidden;color:var(--i);background:var(--c,#ffe9e2);transition:background-color .4s;touch-action:pan-y}
+#view.on{display:flex}
+.top{position:absolute;z-index:3;top:0;left:0;right:0;padding:max(10px,env(safe-area-inset-top)) 14px 0}
+.prog{display:flex;gap:4px}
+.prog i{flex:1;height:4px;border-radius:4px;background:rgba(58,47,72,.18)}
+.prog i.d{background:var(--i)}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.ic{display:grid;place-items:center;width:44px;height:44px;padding:0;background:#fff;border:2.5px solid var(--i);border-radius:50%;touch-action:manipulation}
+.heart path{fill:none;transition:fill .2s}.heart[aria-pressed=true] path{fill:#ff7f9e}
+.count{font-size:14px;font-weight:600;padding:4px 12px;background:rgba(255,255,255,.8);border-radius:99px}
+.stage{position:relative;flex:1;min-height:0}
+#art{position:absolute;inset:0;width:100%;height:100%}
+.grain{position:absolute;inset:0;background:var(--grain);mix-blend-mode:multiply;pointer-events:none}
+.tap{position:absolute;top:0;bottom:0;z-index:2;background:none;border:0;padding:0;touch-action:manipulation}
+.tap.l{left:0;width:30%}.tap.r{right:0;width:70%}
+.tap:focus-visible{outline-offset:-6px}
+.sheet{position:relative;z-index:2;background:#fff;border-top:3px solid var(--i);border-radius:28px 28px 0 0;padding:20px 20px max(16px,env(safe-area-inset-bottom));box-shadow:0 -6px 0 rgba(58,47,72,.08)}
+.body{min-height:120px}
+.body.in{animation:pop .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{opacity:0;transform:translateY(14px)}}
+.chip{display:inline-block;padding:3px 12px;font-size:14px;font-weight:600;background:var(--c);border:2px solid var(--i);border-radius:99px}
+.sheet h2{margin-top:12px;font-size:clamp(26px,7.4vw,32px)}
+.sheet p{margin:8px 0 0;font-size:17px;line-height:1.5}
+.acts{display:flex;gap:10px;margin-top:18px}
+.acts button{min-height:52px;border:2.5px solid var(--i);border-radius:99px;background:#fff;font-weight:600;font-size:17px;touch-action:manipulation}
+#prev{width:52px;flex:none;font-size:22px}
+.next{flex:1;background:var(--i)!important;color:#fff}
+</style>
+<section id="view" aria-live="polite">
+  <div class="top">
+    <div class="prog" id="prog"></div>
+    <div class="bar">
+      <button class="ic" id="back" aria-label="Zurück zur Auswahl"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+      <span class="count" id="count"></span>
+      <button class="ic heart" id="heart" aria-pressed="false" aria-label="Impuls merken"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.8 2.5 12.3 2.5 8.8 2.5 6 4.7 3.8 7.4 3.8c1.9 0 3.6 1.1 4.6 2.7 1-1.6 2.7-2.7 4.6-2.7 2.7 0 4.9 2.2 4.9 5 0 3.5-2.5 7-9.5 11.7Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg></button>
+    </div>
+  </div>
+  <div class="stage">
+    <svg id="art" viewBox="0 0 600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+    <div class="grain"></div>
+    <button class="tap l" id="tapL" aria-label="Vorheriger Impuls"></button>
+    <button class="tap r" id="tapR" aria-label="Nächster Impuls"></button>
+  </div>
+  <article class="sheet">
+    <div class="body" id="body"></div>
+    <div class="acts">
+      <button id="prev" aria-label="Vorheriger Impuls">‹</button>
+      <button id="next" class="next">Nächster Impuls</button>
+    </div>
+  </article>
+</section>
+
+<script>
+{
+const I='#3a2f48',W='#fff',G='#5fbf8f',LG='#c6ecd6',BR='#c98d5f',GR='#e6dff0',SKY='#9fd9f5',GO='#ffd45e';
+const o=`stroke="${I}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+const P=(d,f='none',w=4)=>`<path d="${d}" fill="${f}" stroke="${I}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${o}/>`;
+const E=(x,y,rx,ry,f,a=0)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${a} ${x} ${y})" fill="${f}" ${o}/>`;
+const R=(x,y,w,h,r,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${o}/>`;
+const heart=(x,y,s,c)=>P(`M${x} ${y+s*.9}C${x-s*1.6} ${y-s*.1} ${x-s*.6} ${y-s*1.25} ${x} ${y-s*.4}C${x+s*.6} ${y-s*1.25} ${x+s*1.6} ${y-s*.1} ${x} ${y+s*.9}Z`,c);
+const spark=(x,y,s,c)=>P(`M${x} ${y-s}Q${x} ${y} ${x+s} ${y}Q${x} ${y} ${x} ${y+s}Q${x} ${y} ${x-s} ${y}Q${x} ${y} ${x} ${y-s}Z`,c);
+const flower=(x,y,r,pc,cc,n=7)=>{let s='';for(let i=0;i<n;i++)s+=`<ellipse cx="${x}" cy="${(y-r*.62).toFixed(1)}" rx="${(r*.36).toFixed(1)}" ry="${(r*.6).toFixed(1)}" transform="rotate(${(i*360/n).toFixed(1)} ${x} ${y})" fill="${pc}" ${o}/>`;return s+C(x,y,(r*.38).toFixed(1),cc)};
+const stem=(x1,y1,x2,y2,b=20)=>{const d=`M${x1} ${y1}Q${(x1+x2)/2+b} ${(y1+y2)/2} ${x2} ${y2}`;return P(d,'none',13)+`<path d="${d}" fill="none" stroke="${G}" stroke-width="5" stroke-linecap="round"/>`};
+const leaf=(x,y,l,a,c=G)=>`<g transform="translate(${x} ${y}) rotate(${a})">${P(`M0 0Q${l*.5} ${-l*.4} ${l} 0Q${l*.5} ${l*.4} 0 0Z`,c)}${P(`M8 0H${l*.75}`,'none',3)}</g>`;
+const bloom=(x,y,s,p,k)=>stem(x,y+s*1.6,x,y,6)+flower(x,y,s,k?W:p.a,p.c,6);
+const rays=(x,y,r1,r2,n,c)=>{let s='';const Q=(r,t)=>`${(x+r*Math.cos(t)).toFixed(1)} ${(y+r*Math.sin(t)).toFixed(1)}`;for(let i=0;i<n;i++){const a=i*2*Math.PI/n,w=Math.PI/n*.55;s+=P(`M${Q(r1,a-w)}L${Q(r2,a)}L${Q(r1,a+w)}Z`,c)}return s};
+const wave=(y,c)=>{let d=`M-60 ${y}`;for(let x=-60;x<680;x+=80)d+='q20 -26 40 0t40 0';return P(d+'V1080H-60Z',c)};
+const hill=(f,y=900,b=70)=>P(`M-60 ${y}Q300 ${y-b} 660 ${y}V1080H-60Z`,f);
+const band=(f,y=900)=>P(`M-60 ${y}H660V1080H-60Z`,f);
+const cloud=(x,y,s=1)=>{const c=[[-58,0,42],[0,-28,56],[58,0,42],[0,12,48]].map(([a,b,r])=>[x+a*s,y+b*s,r*s]);return c.map(([a,b,r])=>`<circle cx="${a}" cy="${b}" r="${r+4}" fill="${I}"/>`).join('')+c.map(([a,b,r])=>`<circle cx="${a}" cy="${b}" r="${r}" fill="${W}"/>`).join('')};
+const drop=(x,y)=>P(`M${x} ${y-16}Q${x+11} ${y} ${x} ${y+7}Q${x-11} ${y} ${x} ${y-16}Z`,SKY);
+const bow=(x,y,c)=>P(`M${x} ${y}l-24-14v28z`,c)+P(`M${x} ${y}l24-14v28z`,c)+C(x,y,6,c);
+const flame=(x,y,c)=>P(`M${x} ${y-50}Q${x+36} ${y} ${x} ${y+20}Q${x-36} ${y} ${x} ${y-50}Z`,c)+P(`M${x} ${y-14}Q${x+14} ${y+6} ${x} ${y+14}Q${x-14} ${y+6} ${x} ${y-14}Z`,'#fff3b0');
+const gold=d=>P(d,'none',12)+`<path d="${d}" fill="none" stroke="#e6a825" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`;
+const glow=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".45"/><circle cx="${x}" cy="${y}" r="${r*.62}" fill="#fff" opacity=".55"/>`;
+const dash=(d,c=I)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="4" stroke-dasharray="3 16" stroke-linecap="round"/>`;
+const T=(x,y,t,s,f=I)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="700" font-size="${s}" fill="${f}">${t}</text>`;
+
+const deco=(seed,p)=>{let a=seed*9301+49297;const r=()=>((a=(a*9301+49297)%233280)/233280);let s='';for(let k=0;k<6;k++){const x=40+r()*520|0,y=90+r()*380|0,t=r();s+=t<.45?spark(x,y,10+r()*14|0,k%2?W:p.c):t<.75?C(x,y,4+r()*6|0,W):heart(x,y,8+r()*6|0,k%2?W:p.a)}return s};
+
+const M={
+house:p=>`${hill(LG,900)}${R(252,540,30,90,4,p.c)}${R(185,650,230,250,8,W)}${P('M160 662L300 530L440 662Z',p.a)}
+${R(272,780,56,120,28,p.c)}${C(316,842,4,I)}${R(210,690,70,62,10,p.b)}${heart(245,718,12,W)}${R(320,690,70,62,10,p.b)}${P('M355 690V752M320 721H390')}
+${heart(268,490,12,W)}${heart(292,440,9,p.c)}${bloom(100,860,30,p,0)}${bloom(150,890,22,p,1)}${bloom(470,875,28,p,1)}${bloom(525,850,34,p,0)}`,
+boat:p=>`${C(470,330,56,p.c)}${wave(900,p.b)}${P('M300 600V840','none',5)}${P('M308 610L440 800H308Z',W)}${P('M292 640L190 800H292Z',p.a)}${P('M300 600l40 12-40 12',p.c)}
+${P('M150 830H460L420 900H190Z',p.a)}${heart(305,860,14,W)}${wave(935,'#e3f4ff')}${wave(985,p.b)}`,
+book:p=>`${band(p.b,880)}${P('M300 640C240 610 160 610 90 630V870C160 850 240 850 300 880Z',W)}${P('M300 640C360 610 440 610 510 630V870C440 850 360 850 300 880Z',W)}
+${[0,1,2,3,4].map(k=>P(`M120 ${680+k*36}C170 ${668+k*36} 230 ${668+k*36} 270 ${684+k*36}`,'none',3)).join('')}
+${heart(400,700,22,p.a)}${heart(370,780,14,p.c)}${heart(445,790,12,p.a)}
+<g transform="rotate(35 450 560)">${R(430,440,40,210,6,p.c)}${P('M430 650L450 700L470 650Z',W)}${P('M444 686L450 700L456 686Z',I)}${R(430,420,40,30,6,p.a)}</g>`,
+moon:p=>`<defs><clipPath id="mc"><circle cx="300" cy="620" r="150"/></clipPath><mask id="mm"><rect width="600" height="1000" fill="#fff"/><circle cx="380" cy="570" r="140" fill="#000"/></mask></defs>
+<circle cx="300" cy="620" r="150" fill="${GO}" ${o} mask="url(#mm)"/><circle cx="380" cy="570" r="140" fill="none" ${o} clip-path="url(#mc)"/>
+${P('M210 640q16 12 32 0')}${P('M220 700q22 14 44-4')}<circle cx="200" cy="672" r="10" fill="${p.a}" opacity=".7"/>
+${spark(470,360,22,W)}${spark(520,720,14,W)}${cloud(170,870)}${cloud(450,910)}`,
+leaves:p=>`${stem(300,1010,300,640,0)}${[[-168,290],[-140,320],[-112,300],[-68,300],[-40,320],[-12,290]].map(([a,l],k)=>leaf(300,1000,l,a,k%2?G:'#9fe0bd')).join('')}
+${flower(300,630,92,p.a,p.c,9)}${flower(120,800,34,W,p.c,6)}${flower(480,790,38,p.c,W,6)}`,
+planet:p=>{const ring=d=>`<path d="${d}" fill="none" stroke="${I}" stroke-width="30" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${p.c}" stroke-width="20" stroke-linecap="round"/>`;
+return `${ring('M46 734A260 60 -12 0 1 554 626')}${stem(300,535,300,505,0)}${flower(300,495,36,W,p.c,6)}${C(300,680,150,p.a)}${P('M205 610q30-40 80-40','none',4)}${C(355,745,20,p.b)}${C(240,710,11,p.b)}${C(380,640,8,p.b)}
+${ring('M46 734A260 60 -12 0 0 554 626')}${C(480,380,28,p.b)}${C(120,900,16,W)}${spark(500,880,18,W)}`},
+kite:p=>`${hill(LG,930)}${cloud(130,440,.8)}${cloud(480,600)}${P('M360 680Q240 780 130 940','none',3)}
+${P('M360 380L450 520L360 680L270 520Z',p.a)}${P('M360 380L450 520H360Z',p.c)}${P('M270 520L360 680V520Z',p.b)}${P('M360 380V680M270 520H450','none',3)}
+${P('M360 680C330 740 410 780 370 850','none',3)}${bow(345,735,p.c)}${bow(385,800,p.b)}${bloom(470,900,30,p,0)}`,
+dumb:p=>`${hill(LG,910,50)}${bloom(80,860,30,p,0)}${bloom(530,850,34,p,1)}${heart(300,610,32,p.a)}${heart(250,540,14,p.c)}${heart(350,520,12,W)}
+${R(110,760,380,26,13,GR)}${R(150,690,44,166,12,p.a)}${R(196,710,34,126,10,p.c)}${R(406,690,44,166,12,p.a)}${R(370,710,34,126,10,p.c)}`,
+scale:p=>`${C(470,330,60,p.c)}${hill(LG,890)}${stem(230,760,190,580,-20)}${stem(300,760,300,500,25)}${stem(370,760,420,600,20)}
+${leaf(240,690,70,-150)}${leaf(310,640,80,-30)}${leaf(390,705,65,-40)}${flower(190,570,58,W,p.c)}${flower(300,490,78,p.a,p.c,8)}${flower(422,600,54,p.c,W,6)}
+${R(188,880,44,24,8,I)}${R(368,880,44,24,8,I)}${R(140,740,320,150,38,W)}${R(232,772,136,58,14,I)}${heart(300,800,17,p.a)}${dash('M185 862H415')}`,
+pasta:p=>`${band(p.b,900)}${P('M240 650q-20-40 0-80t0-80')}${P('M300 640q-20-40 0-80t0-80')}${P('M360 650q-20-40 0-80t0-80')}
+<g transform="rotate(20 420 640)">${R(412,520,16,220,8,GR)}${P('M404 520V470M420 520V470M436 520V470M404 520H436','none',5)}</g>
+${P('M130 740H470C470 850 400 905 300 905C200 905 130 850 130 740Z',p.a)}${E(300,740,170,30,'#ffe7a3')}
+${P('M170 738q20-18 40 0t40 0t40 0t40 0t40 0t40 0t40 0','none',3)}${P('M200 752q20-14 40 0t40 0t40 0t40 0t40 0','none',3)}${C(250,728,12,'#ff8a7a')}${C(335,724,10,'#ff8a7a')}${heart(300,822,20,W)}`,
+compass:p=>`${hill(LG,930)}${C(300,650,170,p.a)}${C(300,650,140,W)}${[0,45,90,135,180,225,270,315].map(a=>{const t=a*Math.PI/180;return P(`M${300+118*Math.cos(t)} ${650+118*Math.sin(t)}L${300+134*Math.cos(t)} ${650+134*Math.sin(t)}`,'none',a%90?3:5)}).join('')}
+${P('M300 525L332 650H268Z',p.c)}${P('M300 775L332 650H268Z',GR)}${C(300,650,13,I)}${heart(300,450,16,p.c)}${bloom(90,880,30,p,1)}${bloom(510,880,32,p,0)}`,
+shoes:p=>{const sh=(x,y,c)=>P(`M${x+8} ${y}V${y-46}Q${x+14} ${y-82} ${x+64} ${y-78}L${x+150} ${y-26}Q${x+178} ${y-14} ${x+180} ${y}Z`,c)+R(x,y,184,24,12,W)+P(`M${x+66} ${y-68}l26 16M${x+82} ${y-58}l26 16M${x+98} ${y-48}l26 16`,'none',3);
+return `${hill(G,870,90)}<path d="M120 1000C200 900 160 820 320 780S520 660 560 520" fill="none" stroke="#fff" stroke-width="10" stroke-dasharray="2 24" stroke-linecap="round"/>${flower(560,500,34,p.a,p.c,6)}${sh(90,880,p.a)}${sh(310,920,p.c)}${bloom(520,880,26,p,1)}`},
+phases:p=>`${hill(LG,930,60)}${P('M80 700Q300 480 520 700','none',3)}${[0,1,2,3,4].map(k=>{const x=100+k*100,y=k==2?590:k%2?620:680,r=k==2?56:40;
+return C(x,y,r,k==0||k==4?p.b:W)+(k==1?P(`M${x} ${y-r}A${r} ${r} 0 0 0 ${x} ${y+r}Z`,p.b):k==3?P(`M${x} ${y-r}A${r} ${r} 0 0 1 ${x} ${y+r}Z`,p.b):'')}).join('')}
+${heart(300,598,16,p.a)}${bloom(140,880,32,p,0)}${bloom(300,900,26,p,1)}${bloom(460,880,34,p,0)}`,
+dress:p=>`${P('M40 420H560','none',8)}${P('M300 462V440q0-18 16-18','none',5)}${P('M180 520L300 462L420 520Z','none',5)}
+${P('M250 520L350 520L372 610Q330 640 358 690L460 900H140L242 690Q270 640 228 610Z',p.a)}${R(236,672,128,22,8,p.c)}
+${[[230,800],[300,760],[370,820],[300,860],[200,875],[400,875],[265,720],[335,720]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#fff"/>`).join('')}
+${band(LG,930)}${stem(510,880,490,760,-10)}${leaf(500,820,50,-150)}${flower(490,750,32,W,p.c,6)}${R(470,860,70,70,8,p.c)}`,
+magnify:p=>`${hill(LG,910,60)}${bloom(80,880,26,p,1)}${bloom(520,870,30,p,0)}<g transform="rotate(-35 300 620)">${R(285,760,30,200,14,p.c)}</g>
+${C(300,620,150,p.a)}${C(300,620,122,'#f2fbff')}${stem(300,738,300,610,10)}${leaf(300,690,60,-30)}${leaf(300,705,50,-150)}${flower(300,600,58,p.c,W,7)}${P('M215 565q20-40 60-52','none',4)}`,
+window:p=>`${R(110,440,380,380,16,W)}${R(135,465,150,150,6,'#e3f4ff')}${R(315,465,150,150,6,'#e3f4ff')}${R(135,645,150,150,6,'#e3f4ff')}${R(315,645,150,150,6,'#e3f4ff')}
+${C(395,548,40,GO)}${P('M137 770Q210 710 283 770V793H137Z',G)}${P('M317 760Q390 700 463 760V793H317Z',G)}
+${P('M90 420C160 520 120 700 170 860H90Z',p.a)}${P('M510 420C440 520 480 700 430 860H510Z',p.a)}${R(70,410,460,18,9,p.c)}
+${stem(185,790,175,700,-10)}${leaf(182,750,44,-150)}${flower(175,690,26,p.c,W,6)}${R(150,780,70,48,8,p.c)}
+${P('M392 760q-10-20 0-40','none',3)}${R(370,775,64,50,10,p.b)}${P('M434 788q22 0 22 14t-22 14','none',5)}${R(70,820,460,28,8,'#f7e6d6')}${band(LG,848)}`,
+birds:p=>{const bd=(x,y,c,f)=>`<g transform="translate(${x} ${y}) scale(${f} 1)">${P('M50 -5l40-22v44z',c)}${E(0,0,62,50,c)}${E(12,8,30,18,W,-15)}${C(-28,-16,5,I)}${P('M-58 -12l-22 8 22 8z',GO)}${P('M-6 48v18M14 48v18','none',4)}</g>`;
+return `${hill(LG,940,40)}${P('M-20 770C150 750 300 790 620 730','none',18)}<path d="M-20 770C150 750 300 790 620 730" fill="none" stroke="${BR}" stroke-width="9" stroke-linecap="round"/>
+${leaf(110,764,60,120)}${leaf(480,752,56,60)}${leaf(540,742,46,110)}${bd(215,700,p.a,-1)}${bd(395,690,p.c,1)}${heart(305,600,22,p.a)}${heart(282,545,12,W)}`},
+spoon:p=>`<g transform="rotate(-28 300 700)">${R(276,740,48,400,24,W)}${E(300,640,110,140,W)}${E(300,652,80,108,GO)}${P('M265 600Q280 578 302 582','none',6)}</g>
+${heart(205,440,46,p.a)}${heart(140,330,20,W)}${stem(70,1010,90,860,-10)}${leaf(80,935,60,-40)}${flower(90,850,50,p.c,W,7)}${stem(545,1010,530,885,10)}${leaf(538,955,55,-140)}${flower(530,875,44,W,p.a,6)}`,
+breath:p=>`${[250,190,130].map((r,k)=>`<circle cx="300" cy="670" r="${r}" fill="#fff" opacity="${.35+k*.2}"/>`).join('')}${P('M300 420v-30M300 950v-30M50 670h30M520 670h30','none',4)}
+${heart(300,690,72,p.a)}${heart(275,640,14,W)}${bloom(90,900,30,p,0)}${bloom(510,900,32,p,1)}`,
+lean:p=>`${hill(LG,910,60)}${stem(200,910,258,560,-80)}${stem(400,910,342,560,80)}${leaf(212,790,70,-150)}${leaf(388,790,70,-30)}${leaf(228,700,55,-40)}${leaf(372,700,55,-140)}
+${flower(255,555,60,p.a,p.c,8)}${flower(345,555,60,W,p.c,8)}${heart(300,440,24,p.c)}`,
+kintsugi:p=>`${band(p.b,900)}${stem(300,700,250,520,-30)}${stem(300,700,362,500,30)}${stem(300,700,300,570,0)}${leaf(280,630,70,-150)}${leaf(322,610,70,-30)}
+${flower(250,510,46,W,p.c,7)}${flower(362,490,54,p.c,W,7)}${flower(300,560,34,p.a,W,6)}${P('M175 712H425L408 770Q440 830 400 900H200Q160 830 192 770Z',p.a)}${R(160,684,280,34,14,p.a)}
+${gold('M252 718L276 765L250 805L286 852L270 898')}${gold('M392 730L370 770L388 800')}`,
+tea:p=>`${heart(250,565,22,W)}${heart(330,470,30,W)}${heart(268,380,18,W)}${E(300,905,220,42,W)}
+<path d="M440 740C545 728 545 845 430 840" fill="none" stroke="${I}" stroke-width="30" stroke-linecap="round"/><path d="M440 740C545 728 545 845 430 840" fill="none" stroke="${p.a}" stroke-width="20" stroke-linecap="round"/>
+${P('M150 700H450C450 840 390 895 300 895C210 895 150 840 150 700Z',p.a)}${E(300,700,150,26,'#d9a070')}${heart(300,800,26,W)}${stem(70,1010,80,820,-10)}${leaf(78,905,70,-35)}${flower(80,810,46,p.c,W,7)}`,
+gift:p=>`${band(LG,900)}${R(170,710,260,190,8,p.a)}${R(150,640,300,70,12,p.a)}${R(280,640,40,260,4,p.c)}${E(250,610,55,30,p.c,-25)}${E(350,610,55,30,p.c,25)}${C(300,622,18,p.c)}
+${[[130,560,p.b],[470,520,p.c],[110,720,W],[500,690,p.b],[200,480,W],[420,440,p.b]].map(([x,y,c],k)=>`<rect x="${x}" y="${y}" width="16" height="26" rx="4" transform="rotate(${k*37} ${x} ${y})" fill="${c}" ${o}/>`).join('')}${heart(300,800,22,W)}`,
+water:p=>`${band(LG,900)}<g transform="rotate(25 200 400)">${P('M140 340C140 280 250 280 250 340','none',12)}${P('M280 440L400 360','none',16)}<path d="M280 440L400 360" stroke="${p.b}" stroke-width="7" stroke-linecap="round"/>${E(405,358,14,24,p.b,30)}${R(110,340,170,130,20,p.b)}${heart(195,405,18,W)}</g>
+${drop(412,495)}${drop(394,535)}${drop(418,560)}${stem(400,800,400,640,10)}${leaf(400,740,60,-30)}${leaf(400,760,55,-150)}${flower(400,628,54,p.a,p.c,7)}${R(330,800,140,100,10,p.c)}${bloom(110,860,28,p,1)}`,
+letter:p=>`${band(p.b,900)}${R(120,620,360,250,14,p.c)}${R(170,470,260,280,8,W)}${heart(230,540,16,p.a)}${heart(300,540,16,p.c)}${heart(370,540,16,p.a)}${P('M210 600H390M210 640H350','none',3)}
+${P('M120 640L300 770L480 640V856Q480 870 466 870H134Q120 870 120 856Z',p.a)}${heart(300,790,22,W)}`,
+umbrella:p=>`${hill(LG,930,50)}${[[90,430],[150,520],[520,460],[470,380],[80,620],[540,600],[200,400],[420,300]].map(([x,y])=>drop(x,y)).join('')}
+${P('M300 560V830q0 40-36 40t-36-36','none',13)}<path d="M300 560V830q0 40-36 40t-36-36" fill="none" stroke="${BR}" stroke-width="5" stroke-linecap="round"/>
+${P('M100 580Q300 330 500 580Q466 556 433 580Q400 556 366 580Q333 556 300 580Q266 556 233 580Q200 556 166 580Q133 556 100 580Z',p.a)}${P('M300 456Q250 500 233 580M300 456Q350 500 366 580','none',3)}${C(300,452,8,p.c)}
+${stem(390,930,390,870,4)}${flower(390,862,26,W,p.c,6)}`,
+medal:p=>`${P('M200 360L290 600H340L250 360Z',p.b)}${P('M400 360L310 600H260L350 360Z',p.c)}${C(300,680,130,GO)}${C(300,680,100,'#fff3c4')}${heart(300,690,44,p.a)}
+${spark(130,640,22,W)}${spark(480,700,26,W)}${hill(LG,940,40)}${bloom(120,900,30,p,0)}${bloom(480,900,30,p,1)}`,
+candle:p=>`${glow(300,560,170)}${E(300,880,180,32,p.a)}${R(240,610,120,265,18,W)}${P('M240 650q14 22 26 0q12 40 26 6','none',3)}${P('M300 590V615')}${flame(300,560,GO)}
+${bloom(90,880,30,p,1)}${bloom(510,880,34,p,0)}`,
+balloons:p=>`${hill(LG,950,40)}${P('M210 563Q240 760 300 890','none',3)}${P('M390 514Q360 740 300 890','none',3)}${P('M300 634Q290 760 300 890','none',3)}
+${E(300,560,62,74,p.b)}${P('M292 634l8 12 8-12z',p.b)}${heart(210,500,70,p.a)}${heart(390,460,60,p.c)}${P('M180 470q10-20 30-24','none',4)}${bow(300,890,p.a)}${bloom(500,900,26,p,1)}`,
+cupcake:p=>`${band(p.b,900)}${R(290,470,20,90,6,p.c)}${flame(300,450,GO)}${P('M190 700H410L380 900H220Z',p.a)}${P('M232 700L246 900M270 700L277 900M330 700L323 900M368 700L354 900','none',3)}
+${P('M170 712Q160 652 220 642Q210 592 270 590Q285 545 330 560Q392 560 382 622Q442 632 430 712Z',W)}
+${[[220,670,p.c],[260,620,p.b],[320,600,p.a],[360,660,p.c],[300,680,p.b],[395,690,p.a]].map(([x,y,c],k)=>`<rect x="${x}" y="${y}" width="8" height="22" rx="4" transform="rotate(${k*50} ${x} ${y})" fill="${c}" ${o}/>`).join('')}`,
+bouquet:p=>{const fl=[[200,520,50,p.a],[300,470,58,W],[400,520,50,p.c],[250,600,42,p.c],[350,600,42,p.a],[300,570,34,'#d8c8ff']];
+return `${fl.map(([x,y])=>stem(300,860,x,y,0)).join('')}${leaf(270,700,70,-150)}${leaf(330,700,70,-30)}${fl.map(([x,y,r,c],k)=>flower(x,y,r,c,k%2?GO:p.c,k%2?6:8)).join('')}${P('M190 640L300 940L410 640Q300 690 190 640Z',p.b)}${bow(300,790,p.a)}`},
+mirror:p=>`<rect x="272" y="700" width="56" height="320" rx="22" fill="${p.a}" ${o}/>${C(300,560,180,p.a)}${C(300,560,145,W)}${stem(300,695,300,580,15)}${leaf(300,650,62,-30)}${leaf(300,665,56,-150)}${flower(300,555,72,p.c,GO,8)}
+${P('M196 520Q206 470 246 440','none',4)}${[140,168,12,40].map((d,i)=>{const t=d*Math.PI/180,x=300+192*Math.cos(t),y=560+192*Math.sin(t);return leaf(x,y,50,d+(i<2?40:-40)+180)+flower(x,y,i%2?24:30,i%2?W:p.c,i%2?p.c:W,6)}).join('')}`,
+bag:p=>`${band(p.b,950)}${stem(250,680,220,470,-15)}${stem(350,680,400,420,15)}${stem(300,680,120,580,-30)}${leaf(240,560,60,-150)}${leaf(380,520,64,-30)}
+${flower(220,470,52,p.c,W,7)}${flower(400,420,60,W,p.a,8)}${flower(120,580,32,p.a,p.c,6)}${heart(310,330,40,p.c)}${heart(485,560,24,W)}${spark(305,520,22,p.a)}
+${P('M175 640L425 640L455 960L145 960Z','#e8b886')}${P('M175 640L200 612L225 640L250 612L275 640L300 612L325 640L350 612L375 640L400 612L425 640Z','#e8b886')}${heart(300,810,40,p.c)}${dash('M228 720H372')}`,
+jar:p=>`${band(p.b,900)}${P('M140 520l-20-10M460 520l20-10M120 700h-24M480 700h24','none',4)}${R(170,560,260,340,60,'#f2fbff')}${spark(250,700,30,GO)}${heart(345,665,28,p.a)}${flower(300,815,40,p.c,W,7)}${C(360,770,8,GO)}${C(230,800,6,p.a)}
+<path d="M205 640V780" stroke="#fff" stroke-width="12" stroke-linecap="round"/>${R(200,520,200,50,12,p.a)}${P('M200 545H400','none',3)}`,
+thoughts:p=>`${hill(LG,930,60)}${C(170,840,14,W)}${C(205,775,22,W)}${C(250,700,30,W)}${cloud(350,580,1.4)}${heart(350,570,20,p.a)}${cloud(470,400,.8)}${cloud(150,440,.65)}${bloom(470,890,30,p,0)}`,
+sunflower:p=>`${rays(480,300,78,128,14,GO)}${C(480,300,68,GO)}${hill(LG,950,50)}${stem(280,960,320,560,-40)}${leaf(295,800,90,-150)}${leaf(305,700,80,-25)}
+${flower(320,520,108,GO,BR,16)}${[[-14,-12],[14,-10],[0,8],[-16,14],[16,16]].map(([a,b])=>`<circle cx="${320+a}" cy="${520+b}" r="4" fill="${I}"/>`).join('')}${bloom(500,900,26,p,1)}`,
+calendar:p=>`${hill(LG,940,40)}${R(130,440,340,420,20,W)}${P('M130 530V460q0-20 20-20H450q20 0 20 20V530Z',p.a)}${R(195,410,20,60,10,GR)}${R(385,410,20,60,10,GR)}
+${[0,1,2,3].map(r=>[0,1,2,3,4].map(c=>r==1&&c==3?'':`<circle cx="${185+c*58}" cy="${590+r*68}" r="10" fill="#ece6f3"/>`).join('')).join('')}${C(359,658,30,'none')}${heart(359,662,18,p.c)}${bloom(80,900,28,p,0)}${bloom(525,900,30,p,1)}`,
+butterfly:p=>`${hill(LG,930,60)}${bloom(150,880,34,p,0)}${bloom(450,870,40,p,1)}${dash('M60 760C140 680 180 760 230 700')}
+<g transform="rotate(-10 300 600)">${E(225,540,95,80,p.a,-25)}${E(375,540,95,80,p.a,25)}${E(240,660,65,55,p.c,20)}${E(360,660,65,55,p.c,-20)}${C(215,530,18,W)}${C(385,530,18,W)}${C(240,665,10,W)}${C(360,665,10,W)}
+${E(300,600,18,110,I)}${P('M292 500Q270 440 240 430M308 500Q330 440 360 430')}${C(240,430,7,I)}${C(360,430,7,I)}</g>`,
+plane:p=>`${cloud(140,780)}${cloud(470,900,1.1)}${dash('M60 920C120 720 300 870 260 710C235 615 330 590 360 620')}${heart(250,690,18,p.a)}${heart(205,800,12,p.c)}
+${P('M330 600L540 470L410 650Z',W)}${P('M410 650L540 470L440 700Z',p.b)}${P('M410 650L440 700L420 640Z',p.a)}`,
+sprout:p=>`${band(LG,900)}${stem(302,890,300,620,20)}${leaf(300,770,80,-35)}${leaf(300,710,70,-145)}${leaf(300,660,50,-30)}${flower(300,600,46,p.a,p.c,7)}
+${P('M70 905Q60 760 180 740Q260 705 292 790L298 905Z',GR)}${P('M306 905L312 780Q350 700 440 730Q545 750 535 905Z','#d9cfe8')}${P('M150 800l20 30-10 30M460 790l-20 40','none',3)}`,
+speech:p=>`${P('M110 500H380Q410 500 410 530V650Q410 680 380 680H200L150 730L160 680H140Q110 680 110 650V530Q110 500 140 500Z',W)}${T(260,608,'Ich muss',48,'#9b92a8')}${P('M150 592H370','none',6)}
+${P('M190 730H470Q500 730 500 760V880Q500 910 470 910H450L460 960L400 910H220Q190 910 190 880V760Q190 730 220 730Z',p.a)}${T(345,838,'Ich darf',52)}${heart(470,720,16,W)}`,
+clip:p=>`${R(150,450,300,440,24,p.b)}${R(180,500,240,360,10,W)}${R(240,425,120,50,14,GR)}${[0,1,2].map(k=>R(205,540+k*95,46,46,8,'#fff4d6')+P(`M213 ${562+k*95}l12 12 22-26`,'none',6)+P(`M272 ${563+k*95}H392`,'none',5)).join('')}
+${hill(LG,960,30)}${bloom(510,900,30,p,0)}${bloom(85,910,26,p,1)}`,
+rainbow:p=>`${C(470,330,54,GO)}${[[250,p.c],[205,p.a],[160,p.b]].map(([r,c])=>{const d=`M${300-r} 870A${r} ${r} 0 0 1 ${300+r} 870`;return `<path d="${d}" fill="none" stroke="${I}" stroke-width="50"/><path d="${d}" fill="none" stroke="${c}" stroke-width="40"/>`}).join('')}
+${P('M-60 950Q300 905 660 950V1080H-60Z',G)}${cloud(95,880)}${cloud(505,880)}`,
+sun:p=>`${rays(300,800,225,330,18,GO)}${C(300,800,200,GO)}${P('M225 760q22-26 44 0M331 760q22-26 44 0M255 815q45 34 90 0')}<circle cx="220" cy="805" r="14" fill="${p.a}" opacity=".7"/><circle cx="380" cy="805" r="14" fill="${p.a}" opacity=".7"/>
+${wave(870,p.b)}${wave(930,W)}${wave(985,p.b)}`,
+bee:p=>`${hill(LG,930,50)}${stem(220,940,220,700,-20)}${leaf(220,830,80,-150)}${leaf(222,780,70,-30)}${flower(220,680,80,p.a,GO,8)}${dash('M260 600C310 520 350 620 380 540')}
+${E(400,455,32,22,'#eef8ff',-30)}${E(440,455,32,22,'#eef8ff',30)}${E(420,500,58,40,GO)}${P('M400 466Q394 500 400 534','none',10)}${P('M428 462Q422 500 428 538','none',10)}${C(462,492,4,I)}${P('M362 500h-16')}${bloom(480,880,32,p,1)}`,
+hotair:p=>`${hill(LG,950,60)}${cloud(110,560,.8)}${cloud(500,820,.9)}${P('M300 430C180 430 150 550 190 640Q230 710 260 760H340Q370 710 410 640C450 550 420 430 300 430Z',p.a)}
+${P('M300 430C260 500 255 660 280 760H320C345 660 340 500 300 430Z',p.c)}${heart(300,590,20,W)}${P('M262 760L275 830M338 760L325 830','none',3)}${R(266,825,68,52,8,BR)}`
+};
+
+const PAL=[{bg:'#ffe9e2',a:'#ff9a87',b:'#9fdcc8',c:'#ffd45e'},{bg:'#fff3cf',a:'#ffa3bd',b:'#9ccbff',c:'#ff9e6e'},{bg:'#e4f4ec',a:'#ffb3c7',b:'#ffd45e',c:'#ff9a87'},{bg:'#efe8ff',a:'#ffa3bd',b:'#a8dcf5',c:'#ffd45e'},{bg:'#ffe6ef',a:'#ffcf5c',b:'#9fe0c4',c:'#ff8fab'},{bg:'#e3f1fb',a:'#ffb08a',b:'#ffd45e',c:'#ff9dbb'}];
+const OFF={g:0,s:2,p:4};
+const CATS={
+g:{k:'Eine Portion',t:'Akzeptanz für mein Gewicht',items:[
+['Affirmation','Mein Körper ist mein Zuhause, kein Projekt.','','house'],
+['Reality-Check','Die Zahl schwankt. Du nicht.','Über einen Tag kann dein Gewicht um ein bis zwei Kilo hoch und runter gehen: Wasser, Salz, Essen im Bauch, Schlaf, Stress. Das ist Physiologie, kein Urteil.','boat'],
+['Übung','Wiege dich heute in Worten','Statt auf die Waage zu steigen: Nenne drei Dinge, die dein Körper heute für dich getan hat. Getragen, gehoben, umarmt, geatmet.','book'],
+['Reality-Check','Über Nacht wird niemand ein Kilo schwerer an Fett.','Was die Waage nach einem salzigen Abendessen oder einem Fest anzeigt, ist vor allem Wasser und Mageninhalt. In ein paar Tagen pendelt sich das wieder ein.','moon'],
+['Affirmation','Ich darf Raum einnehmen.','','leaves'],
+['Reality-Check','Die Waage misst Schwerkraft, nicht deinen Wert.','Sie weiß nichts über deine Kraft, deinen Humor, deine Ausdauer oder darüber, wie gut du zuhören kannst.','planet'],
+['Frage','Was würdest du heute tun, wenn die Zahl egal wäre?','Schreib es auf. Und dann tu eine Sache davon, heute noch.','kite'],
+['Reality-Check','Muskeln sind schwer und wertvoll.','Wer stärker wird, wird oft auch schwerer. Wenn deine Kraft wächst, ist eine steigende Zahl manchmal schlicht ein Zeichen von Fortschritt.','dumb'],
+['Tipp','Gönn der Waage eine Pause','Stell sie eine Woche in den Schrank. Achte stattdessen darauf, wie du schläfst, wie viel Energie du hast und wie du dich in deiner Lieblingshose fühlst.','scale'],
+['Reality-Check','Kohlenhydrate kommen mit Wasser.','Dein Körper speichert Energie aus Kohlenhydraten zusammen mit Wasser in den Muskeln. Nach einem Pasta-Abend ist einfach mehr Wasser an Bord.','pasta'],
+['Affirmation','Mein Gewicht ist eine Information, keine Bewertung.','','compass'],
+['Übung','Danke, Beine','Leg die Hände auf deine Oberschenkel und spür die Wärme. Sag innerlich: Danke, dass ihr mich überall hinbringt.','shoes'],
+['Reality-Check','Dein Zyklus wiegt mit.','Falls du menstruierst: In den Tagen vor der Periode speichert der Körper oft mehr Wasser. Das zeigt die Waage, und es geht von selbst wieder.','phases'],
+['Tipp','Kleidung für das Jetzt','Trag heute etwas, in dem du dich wohlfühlst. Nicht das, in das du irgendwann wieder passen willst.','dress'],
+['Reality-Check','Niemand schaut so genau hin wie du.','Menschen, die dich mögen, sehen dein Lachen und deine Art. Die Zahl, die dich heute beschäftigt, bemerkt kaum jemand.','magnify'],
+['Affirmation','Ich bin mehr als eine Zahl am Morgen.','','window'],
+['Mutmacher','Wenn die Zahl deinen Tag bestimmt','…darfst du dir Unterstützung holen. Mit einem vertrauten Menschen oder einer Beratungsstelle darüber zu reden, ist ein Zeichen von Stärke.','birds']]},
+s:{k:'Einen EL',t:'Selbstliebe',items:[
+['Affirmation','Ich bin genug. Genau heute, genau so.','','spoon'],
+['Übung','Hand aufs Herz','Leg eine Hand auf dein Brustbein und atme dreimal tief ein und aus. Spür, wie die Hand sich hebt und senkt. Du bist für dich da.','breath'],
+['Frage','Wie würdest du mit deiner besten Freundin sprechen?','Nimm einen harten Gedanken, den du heute über dich hattest, und sag ihn so, wie du es zu ihr sagen würdest.','lean'],
+['Affirmation','Ich darf Fehler machen und bin trotzdem liebenswert.','','kintsugi'],
+['Tipp','Zehn Minuten nur für dich','Plane heute eine kleine Zeit ein, die niemandem nützt außer dir. Musik, ein Kaffee in der Sonne, ein Kapitel im Buch.','tea'],
+['Mutprobe','Nimm ein Kompliment an','Wenn dir heute jemand etwas Nettes sagt: kein Abwinken, kein Aber. Nur: Danke.','gift'],
+['Affirmation','Meine Bedürfnisse sind wichtig.','','water'],
+['Übung','Drei Dinge, die du an dir magst','Eine Eigenschaft, eine Fähigkeit, eine Kleinigkeit. Schreib sie auf einen Zettel und steck ihn in die Jackentasche.','letter'],
+['Tipp','Nein ist ein ganzer Satz','Sag heute einmal Nein zu etwas, das dir Energie raubt. Ohne lange Erklärung.','umbrella'],
+['Affirmation','Ich bin auf meiner Seite.','','medal'],
+['Frage','Was brauchst du gerade wirklich?','Ruhe, Bewegung, Nähe, Essen, frische Luft? Hör kurz hin und gib dir eine kleine Portion davon.','candle'],
+['Übung','Spiegelmoment','Schau dir heute in die Augen und sag einen freundlichen Satz zu dir. Es darf sich komisch anfühlen. Mach es trotzdem.','mirror'],
+['Affirmation','Ich behandle mich so liebevoll, wie ich andere behandle.','','balloons'],
+['Tipp','Feiere eine kleine Sache','Du hast heute etwas geschafft, auch wenn es klein war. Sag es laut. Das zählt.','cupcake'],
+['Affirmation','Ich muss mir Liebe nicht verdienen.','','bouquet']]},
+p:{k:'Eine Tüte',t:'Positive Gedanken',items:[
+['Affirmation','Heute darf etwas Gutes passieren.','','bag'],
+['Übung','Drei gute Dinge','Schreib heute Abend drei Dinge auf, die gut waren. Auch winzige: der erste Kaffee, ein Lied, ein Sonnenstrahl.','jar'],
+['Tipp','Ein Gedanke ist keine Tatsache','Wenn ein harter Gedanke kommt, setz ein „Ich merke, dass ich denke …“ davor. Schon hast du ein bisschen Abstand.','thoughts'],
+['Affirmation','Ich kann wählen, worauf ich meinen Blick richte.','','sunflower'],
+['Frage','Worauf freust du dich diese Woche?','Wenn dir nichts einfällt: Plane dir jetzt etwas Kleines, auf das du dich freuen kannst.','calendar'],
+['Übung','5 – 4 – 3','Nenne fünf Dinge, die du siehst, vier, die du hörst, und drei, die du spürst. Das holt dich zurück ins Jetzt.','butterfly'],
+['Mutprobe','Mach jemandem ein Kompliment','Ehrlich und konkret. Gute Laune steckt an, auch dich selbst.','plane'],
+['Affirmation','Ich wachse an dem, was gerade schwer ist.','','sprout'],
+['Tipp','Ein Wort umtauschen','Ersetze heute „Ich muss“ durch „Ich darf“ oder „Ich entscheide mich“. Spür den Unterschied.','speech'],
+['Frage','Was hat heute schon funktioniert?','Dein Kopf sucht von Natur aus nach Problemen. Gib ihm den Auftrag, auch Gelungenes zu finden.','clip'],
+['Affirmation','Nach grauen Tagen kommt wieder Licht.','','rainbow'],
+['Übung','Kurz raus','Fünf Minuten an die frische Luft, Blick nach oben in den Himmel. Tageslicht und ein paar Schritte heben die Stimmung.','sun'],
+['Tipp','Dankbarkeit im Detail','Nicht „für meine Familie“, sondern „für den Anruf heute Morgen“. Konkretes wirkt stärker.','bee'],
+['Affirmation','Ich bin offen für schöne Überraschungen.','','hotair']]}
+};
+
+const scene=(c,i)=>{const p=PAL[(i+OFF[c])%6];return [p,deco(c.charCodeAt(0)*50+i,p)+M[CATS[c].items[i][3]](p)]};
+const $=id=>document.getElementById(id);
+const home=$('home'),view=$('view'),art=$('art'),body=$('body'),heartBtn=$('heart'),favBtn=$('favBtn');
+let favs=[];try{favs=JSON.parse(localStorage.getItem('impulse-favs')||'[]').filter(f=>/^[gsp]-\d+$/.test(f)&&CATS[f[0]].items[+f.slice(2)])}catch(e){}
+const save=()=>{try{localStorage.setItem('impulse-favs',JSON.stringify(favs))}catch(e){}favLabel()};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let deck=[],pos=0,mode='';
+
+$('picks').innerHTML=Object.entries(CATS).map(([id,c])=>{const [p,svg]=scene(id,0);return `<button class="pick" data-c="${id}" style="background:${p.bg}"><svg viewBox="0 0 600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${svg}</svg><span><small>${c.k}</small><b>${c.t}</b></span></button>`}).join('');
+const favLabel=()=>{favBtn.hidden=!favs.length;$('favN').textContent=favs.length};
+favLabel();
+
+function show(){
+  const id=deck[pos],c=id[0],i=+id.slice(2),it=CATS[c].items[i],[p,svg]=scene(c,i);
+  view.style.setProperty('--c',p.bg);art.innerHTML=svg;
+  body.innerHTML=`<span class="chip">${it[0]}</span><h2>${it[1]}</h2>${it[2]?`<p>${it[2]}</p>`:''}`;
+  $('count').textContent=`${pos+1} / ${deck.length}`;
+  $('prog').innerHTML=deck.length>30?'':deck.map((_,k)=>`<i class="${k<=pos?'d':''}"></i>`).join('');
+  body.classList.remove('in');void body.offsetWidth;body.classList.add('in');
+  heartBtn.setAttribute('aria-pressed',favs.includes(id));
+}
+function open(c){
+  mode=c;deck=c==='fav'?favs.slice():shuffle(CATS[c].items.map((_,i)=>c+'-'+i));
+  if(!deck.length)return;pos=0;home.hidden=true;view.classList.add('on');show();
+  try{const r=document.documentElement.requestFullscreen?.();r&&r.catch(()=>{})}catch(e){}
+}
+function close(){view.classList.remove('on');home.hidden=false;favLabel();try{document.fullscreenElement&&document.exitFullscreen().catch(()=>{})}catch(e){}}
+function step(d){
+  pos+=d;
+  if(pos>=deck.length){pos=0;if(mode!=='fav'){const last=deck[deck.length-1];shuffle(deck);if(deck[0]===last)deck.push(deck.shift())}}
+  if(pos<0)pos=deck.length-1;
+  show();
+}
+$('picks').addEventListener('click',e=>{const b=e.target.closest('.pick');if(b)open(b.dataset.c)});
+favBtn.addEventListener('click',()=>open('fav'));
+$('back').addEventListener('click',close);
+$('next').addEventListener('click',()=>step(1));$('prev').addEventListener('click',()=>step(-1));$('tapR').addEventListener('click',()=>step(1));$('tapL').addEventListener('click',()=>step(-1));
+heartBtn.addEventListener('click',()=>{const id=deck[pos],k=favs.indexOf(id);k<0?favs.push(id):favs.splice(k,1);save();heartBtn.setAttribute('aria-pressed',k<0)});
+document.addEventListener('keydown',e=>{if(!view.classList.contains('on'))return;if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1);else if(e.key==='Escape')close()});
+let x0=0,y0=0;
+view.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+view.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))step(dx<0?1:-1)},{passive:true});
+}
+</script>
+</body>
+</html>
