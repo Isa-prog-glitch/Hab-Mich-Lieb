@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Was brauchst du heute?</title>
+<meta name="claude:search" content="Eine Selbstfürsorge-App fürs Handy mit drei Themen: Akzeptanz für das eigene Gewicht, Selbstliebe und positive Gedanken. Die Startknöpfe haben gewellte, gekringelte und handgezeichnete Konturen mit Symbolen. Bildschirmfüllend erscheinen je 50 Impulse pro Thema – Affirmationen, Übungen, Reality-Checks – mit eigenen hellen Illustrationen, dazu Fragen der Figur Bella, die man beantworten und speichern kann. Wie ein digitales Affirmations-Kartendeck mit Journal.">
+<meta name="theme-color" content="#fffaf6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, verspielt, ermutigend – wie eine gute Freundin
+   IDEA: ein Kartendeck aus dem Achtsamkeitsregal; Startknöpfe wie ausgeschnittene Papierformen
+   PICTURE: je Impuls ein eigenes, helles Flächenbild mit Konturen; Bella als wiederkehrende Fragestellerin
+   COLOUR+TYPE: helle Pastelle, Tinte #3a2f48; Fraunces + Outfit
+   LAYOUT: Handy zuerst – Bild oben, Text unten in Daumennähe; Text liegt nie auf Bild oder Icon */
+:root{color-scheme:light;--bg:#fffaf6;--i:#3a2f48;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--i);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.1;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,textarea:focus-visible{outline:3px solid #6aa8ff;outline-offset:3px}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:2.5px solid var(--i);border-radius:99px;background:#fff;font-weight:600;font-size:15px}
+.pill svg path{fill:#ff7f9e}
+@media(min-width:520px){body{background:#f3ede8}#answers{background:var(--bg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{background:#d7ebe2 url(img/home.jpg) center 110px/auto 100% no-repeat;min-height:100dvh;display:flex;flex-direction:column;gap:18px;max-width:480px;margin:0 auto;padding:max(22px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom))}
+#home header{padding-top:clamp(8px,3vh,28px)}
+#home h1{font-size:clamp(42px,12vw,54px);line-height:1.02;letter-spacing:-.02em}
+#home h1 em{font-style:normal;background:linear-gradient(transparent 58%,#ffd98a 58%,#ffd98a 90%,transparent 90%);padding:0 .08em;margin:0 -.08em}
+.sub{margin:14px 0 0;font-size:18px;line-height:1.45;opacity:.8;max-width:30ch}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.picks{margin-top:auto;display:grid;grid-auto-rows:134px;gap:14px}
+.pick{position:relative;display:flex;align-items:center;padding:26px 30px;background:none;border:0;text-align:left;transition:transform .15s}
+.pick .row{position:relative;display:flex;align-items:center;gap:16px}
+.pick:active{transform:translate(2px,2px)}
+.pick .shape{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pick .ic{position:relative;flex:none;display:grid;place-items:center;width:68px;height:68px;border-radius:50%;background:#fff;border:2.5px solid var(--i)}
+.pick .tx{position:relative;display:flex;flex-direction:column}
+.pick small{font-size:15px;font-weight:600}
+.pick b{margin-top:1px;font:700 clamp(20px,5.6vw,24px)/1.12 Fraunces,Georgia,serif;text-wrap:balance}
+</style>
+<main id="home">
+  <header>
+    <h1>Schön, dass du <em>da bist.</em></h1>
+    <p class="sub">Was brauchst du heute? Nimm dir ruhig, was dir guttut.</p>
+  </header>
+  <div class="pills">
+    <button class="pill" id="favBtn" hidden><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.8 2.5 12.3 2.5 8.8 2.5 6 4.7 3.8 7.4 3.8c1.9 0 3.6 1.1 4.6 2.7 1-1.6 2.7-2.7 4.6-2.7 2.7 0 4.9 2.2 4.9 5 0 3.5-2.5 7-9.5 11.7Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>Gemerkt (<span id="favN"></span>)</button>
+    <button class="pill" id="ansBtn" hidden>Meine Antworten (<span id="ansN"></span>)</button>
+  </div>
+  <div class="picks" id="picks"></div>
+</main>
+
+<style>
+#view{position:fixed;top:0;bottom:0;left:50%;width:min(100%,480px);transform:translateX(-50%);display:none;flex-direction:column;overflow:hidden;background:var(--c,#ffe9e2);transition:background-color .4s;touch-action:pan-y}
+#view.on{display:flex}
+.top{position:absolute;z-index:3;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:max(12px,env(safe-area-inset-top)) 14px 0;pointer-events:none}
+.top button{pointer-events:auto}
+.icb{display:grid;place-items:center;width:44px;height:44px;padding:0;background:#fff;border:2.5px solid var(--i);border-radius:50%}
+.heart path{fill:none;transition:fill .2s}.heart[aria-pressed=true] path{fill:#ff7f9e}
+.stage{position:absolute;inset:0}
+#art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%}
+.tap{position:absolute;top:0;bottom:0;z-index:2;background:none;border:0;padding:0}
+.tap.l{left:0;width:30%}.tap.r{right:0;width:70%}
+.sheet{position:absolute;z-index:2;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-height:calc(100% - 90px);overflow-y:auto;color:var(--i);background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border:2.5px solid var(--i);border-radius:28px;padding:20px 18px 16px;transition:background-color .3s,color .3s}
+#view[data-card=dark] .sheet{color:#fff;background:rgba(40,31,58,.66);border-color:rgba(255,255,255,.5)}
+#view[data-card=dark] .next{background:#fff!important;color:var(--i)}
+#view[data-card=dark] #prev{background:transparent;color:#fff;border-color:#fff}
+#view[data-card=dark] textarea{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.7)}
+#view[data-card=dark] textarea::placeholder{color:rgba(255,255,255,.7)}
+.body{min-height:110px}
+.body.in{animation:pop .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{opacity:0;transform:translateY(14px)}}
+.chip{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;letter-spacing:.01em}
+.chip svg{width:22px;height:22px}
+.sheet h2{margin-top:12px;font-size:clamp(25px,7vw,31px)}
+.sheet p{margin:8px 0 0;font-size:17px;line-height:1.5}
+textarea{display:block;width:100%;margin-top:14px;padding:12px 14px;min-height:92px;font:16px/1.45 Outfit,system-ui,sans-serif;color:var(--i);background:#fbf8ff;border:2.5px solid var(--i);border-radius:18px;resize:none}
+.saverow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:12px}
+.save{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;color:var(--i);font-weight:600;text-decoration:none}
+.st{font-size:14px;font-weight:600;opacity:.75}
+.mailto{flex-basis:100%;font-size:13px;opacity:.7}
+.acts{display:flex;gap:10px;margin-top:16px}
+.acts button{min-height:54px;font-weight:600;font-size:17px}
+#prev{width:62px;flex:none;font-size:24px}
+.next{flex:1;color:#fff}
+.shp{position:relative;border:2.5px solid var(--i);border-radius:99px;background:#fff}
+.shp>svg{display:none}
+.arr{display:grid;place-items:center}
+.next.shp{background:var(--i)}
+.save.shp{padding:0 24px;background:none;border:0}
+#send>svg{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#send>span{position:relative}
+.shp:active{transform:translate(1px,1px)}
+</style>
+<section id="view" aria-live="polite">
+  <div class="top">
+    <button class="icb" id="back" aria-label="Zurück zur Auswahl"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+    <button class="icb heart" id="heart" aria-pressed="false" aria-label="Impuls merken"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.8 2.5 12.3 2.5 8.8 2.5 6 4.7 3.8 7.4 3.8c1.9 0 3.6 1.1 4.6 2.7 1-1.6 2.7-2.7 4.6-2.7 2.7 0 4.9 2.2 4.9 5 0 3.5-2.5 7-9.5 11.7Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg></button>
+  </div>
+  <div class="stage">
+    <img id="art" alt="" decoding="async">
+    <button class="tap l" id="tapL" aria-label="Vorheriger Impuls"></button>
+    <button class="tap r" id="tapR" aria-label="Nächster Impuls"></button>
+  </div>
+  <article class="sheet">
+    <div class="body" id="body"></div>
+    <div class="acts">
+      <button id="prev" class="shp" aria-label="Vorheriger Impuls"><svg aria-hidden="true"></svg><span class="arr"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span></button>
+      <button id="next" class="next shp"><svg aria-hidden="true"></svg><span>Nächster Impuls</span></button>
+    </div>
+  </article>
+</section>
+
+<style>
+#answers{min-height:100dvh;max-width:480px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}
+#answers h1{font-size:32px;margin:18px 0 6px}
+.ans{margin-top:16px;padding:16px 18px;background:#fff;border:2.5px solid var(--i);border-radius:22px}
+.ans small{font-size:13px;font-weight:600;opacity:.65}
+.ans h3{margin-top:4px;font-size:19px}
+.ans p{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.del{margin-top:10px;min-height:40px;padding:0 14px;background:none;border:2px solid var(--i);border-radius:99px;font-size:14px;font-weight:600}
+.empty{opacity:.7;margin-top:12px}
+</style>
+<section id="answers" hidden>
+  <button class="pill" id="ansBack">← Zurück</button>
+  <h1>Meine Antworten</h1>
+  <p class="sub">Deine Antworten auf Bellas Fragen. Sie werden zusätzlich auf diesem Gerät gespeichert.</p>
+  <div id="ansList"></div>
+</section>
+
+<script>
+{
+const PAL=[{bg:'#ffe9e2',a:'#ff9a87',b:'#9fdcc8',c:'#ffd45e'},{bg:'#fff3cf',a:'#ffa3bd',b:'#9ccbff',c:'#ff9e6e'},{bg:'#e4f4ec',a:'#ffb3c7',b:'#ffd45e',c:'#ff9a87'},{bg:'#efe8ff',a:'#ffa3bd',b:'#a8dcf5',c:'#ffd45e'},{bg:'#ffe6ef',a:'#ffcf5c',b:'#9fe0c4',c:'#ff8fab'},{bg:'#e3f1fb',a:'#ffb08a',b:'#ffd45e',c:'#ff9dbb'}];
+const OFF={g:0,s:2,p:4};
+const CATS={
+g:{k:'Ich brauche',t:'Frieden mit meinem Körper',items:[
+['Affirmation','Mein Körper ist mein Zuhause, kein Projekt.','','house'],
+['Reality-Check','Die Zahl schwankt. Du nicht.','Über einen Tag kann dein Gewicht um ein bis zwei Kilo hoch und runter gehen: Wasser, Salz, Essen im Bauch, Schlaf, Stress. Das ist Physiologie, kein Urteil.','boat'],
+['Übung','Wiege dich heute in Worten','Statt auf die Waage zu steigen: Nenne drei Dinge, die dein Körper heute für dich getan hat. Getragen, gehoben, umarmt, geatmet.','book'],
+['Reality-Check','Über Nacht wird niemand ein Kilo schwerer an Fett.','Was die Waage nach einem salzigen Abendessen oder einem Fest anzeigt, ist vor allem Wasser und Mageninhalt. In ein paar Tagen pendelt sich das wieder ein.','moon'],
+['Affirmation','Ich darf Raum einnehmen.','','leaves'],
+['Reality-Check','Die Waage misst Schwerkraft, nicht deinen Wert.','Sie weiß nichts über deine Kraft, deinen Humor, deine Ausdauer oder darüber, wie gut du zuhören kannst.','planet'],
+['Frage','Was würdest du heute tun, wenn die Zahl egal wäre?','Schreib es auf. Und dann tu eine Sache davon, heute noch.','kite'],
+['Reality-Check','Muskeln sind schwer und wertvoll.','Wer stärker wird, wird oft auch schwerer. Wenn deine Kraft wächst, ist eine steigende Zahl manchmal schlicht ein Zeichen von Fortschritt.','dumb'],
+['Tipp','Gönn der Waage eine Pause','Stell sie eine Woche in den Schrank. Achte stattdessen darauf, wie du schläfst, wie viel Energie du hast und wie du dich in deiner Lieblingshose fühlst.','scale'],
+['Reality-Check','Kohlenhydrate kommen mit Wasser.','Dein Körper speichert Energie aus Kohlenhydraten zusammen mit Wasser in den Muskeln. Nach einem Pasta-Abend ist einfach mehr Wasser an Bord.','pasta'],
+['Affirmation','Mein Gewicht ist eine Information, keine Bewertung.','','compass'],
+['Übung','Danke, Beine','Leg die Hände auf deine Oberschenkel und spür die Wärme. Sag innerlich: Danke, dass ihr mich überall hinbringt.','shoes'],
+['Reality-Check','Dein Zyklus wiegt mit.','Falls du menstruierst: In den Tagen vor der Periode speichert der Körper oft mehr Wasser. Das zeigt die Waage, und es geht von selbst wieder.','phases'],
+['Tipp','Kleidung für das Jetzt','Trag heute etwas, in dem du dich wohlfühlst. Nicht das, in das du irgendwann wieder passen willst.','dress'],
+['Reality-Check','Niemand schaut so genau hin wie du.','Menschen, die dich mögen, sehen dein Lachen und deine Art. Die Zahl, die dich heute beschäftigt, bemerkt kaum jemand.','magnify'],
+['Affirmation','Ich bin mehr als eine Zahl am Morgen.','','window'],
+['Mutmacher','Wenn die Zahl deinen Tag bestimmt','…darfst du dir Unterstützung holen. Mit einem vertrauten Menschen oder einer Beratungsstelle darüber zu reden, ist ein Zeichen von Stärke.','birds'],
+['Reality-Check','Die Waage kennt keine Tageszeit.','Morgens nüchtern oder abends nach dem Essen: Je nachdem, wann du dich wiegst, zeigt sie etwas anderes. Vergleiche, wenn überhaupt, nur unter gleichen Bedingungen.','sun'],
+['Affirmation','Mein Körper verdient Freundlichkeit, an jedem Tag.','','feather'],
+['Reality-Check','Stress wiegt mit.','Wenn du angespannt bist oder schlecht schläfst, hält der Körper oft mehr Wasser. Ruhe ist darum auch Körperpflege.','moon'],
+['Übung','Body-Scan in drei Atemzügen','Spür nacheinander deine Füße, deinen Bauch, deine Schultern. Nicht bewerten, nur wahrnehmen: Da bist du.','shell'],
+['Reality-Check','Fotos lügen gern.','Winkel, Licht und Objektiv verändern, wie ein Körper auf Bildern aussieht. Ein Foto ist ein Moment, kein Maßstab.','mirror'],
+['Affirmation','Ich höre auf meinen Körper statt auf die Zahl.','','headphones'],
+['Tipp','Folge Accounts, die dir guttun','Miste deinen Feed aus. Folge Menschen mit Körpern wie deinem, die ihr Leben feiern.','butterfly'],
+['Reality-Check','Kleidergrößen sind keine Norm.','Jede Marke schneidert anders. Dieselbe Person trägt je nach Laden zwei, drei verschiedene Größen. Das Etikett sagt nichts über dich.','dress'],
+['Frage','Was macht dein Körper gerne?','Tanzen, schwimmen, heben, spazieren, strecken? Gönn ihm diese Woche genau das, aus Freude, nicht als Pflicht.','swing'],
+['Affirmation','Ich bin schön, ohne mich kleiner zu machen.','','sunflower'],
+['Reality-Check','Ein Wert ist keine Prognose.','Eine einzelne Messung sagt wenig. Wenn dich etwas interessiert, zählt der Verlauf über Wochen, nicht der Ausschlag von heute.','mountain'],
+['Übung','Deine Lieblingsstelle','Such dir eine Stelle an deinem Körper aus, die du magst: deine Hände, deine Augen, deine Schultern. Schau sie heute bewusst einmal an.','magnify'],
+['Tipp','Iss, wenn du Hunger hast','Dein Körper meldet sich aus gutem Grund. Hunger ist ein Signal, kein Fehler.','pasta'],
+['Affirmation','Mein Körper hat mich schon durch so vieles getragen.','','bridge'],
+['Reality-Check','Vergleichen ist unfair.','Du vergleichst deinen Alltag mit dem besten Bild eines anderen Menschen. Das kann nur schiefgehen.','lean'],
+['Mutprobe','Trag das Teil, das du dich nicht traust','Das bunte Shirt, den Badeanzug, das kurze Kleid. Heute einmal. Die Welt hält das aus, und du auch.','gift'],
+['Affirmation','Ich nehme meinen Körper an, auch an Tagen, an denen es schwerfällt.','','umbrella'],
+['Reality-Check','Dein Körper ist kein Taschenrechner.','Hormone, Schlaf, Bewegung und Stress spielen zusammen. Kein Körper funktioniert wie eine einfache Rechnung.','clip'],
+['Übung','Sanft statt streng','Wenn du dich heute im Spiegel kritisierst, häng einen freundlichen Satz an: „Und trotzdem bin ich okay.“','candle'],
+['Frage','Wer hat dir beigebracht, dass dein Körper falsch ist?','Und stimmt das überhaupt? Du darfst alte Sätze an den Absender zurückgeben.','letter'],
+['Affirmation','Mein Wert ist nicht verhandelbar.','','medal'],
+['Reality-Check','Gesundheit sieht man nicht von außen.','Am Aussehen lässt sich nicht ablesen, wie gesund oder fit jemand ist. Das gilt auch für dich.','tree'],
+['Tipp','Neutral ist auch okay','Du musst deinen Körper nicht jeden Tag lieben. Es reicht, ihn zu respektieren und gut zu versorgen.','cactus'],
+['Affirmation','Ich bin nicht zu viel. Ich bin genau richtig.','','balloons'],
+['Reality-Check','Nach dem Training wiegst du oft mehr.','Nach intensiver Belastung speichern die Muskeln mehr Wasser für die Erholung. Die Zahl steigt, obwohl du gerade etwas Gutes getan hast.','dumb'],
+['Übung','Danke-Liste für deinen Körper','Schreib fünf Dinge auf, die dein Körper kann. Lies sie, wenn dich die Waage ärgert.','book'],
+['Affirmation','Mein Körper ist auf meiner Seite.','','nest'],
+['Mutprobe','Ein Foto von dir, das du magst','Mach heute ein Foto, auf dem du lachst. Nicht für andere, nur für dich.','jar'],
+['Reality-Check','Schwere Tage sind keine Rückschritte.','Gefühle schwanken, Gewicht schwankt. Beides gehört zu einem lebendigen Körper.','boat'],
+['Tipp','Bewegung aus Freude','Such dir eine Bewegung, bei der du die Zeit vergisst. Was Spaß macht, bleibt.','kite'],
+['Affirmation','Ich darf weich sein.','','yarn'],
+['Frage','Wie viel Zeit hat dich die Waage diese Woche gekostet?','Und was würdest du mit dieser Zeit und Energie lieber machen?','snail'],
+['Affirmation','Ich wohne gern in mir.','','house'],
+['Bella fragt','Wie würdest du dich fühlen, wenn du nie wieder auf die Waage steigen müsstest?','','bella'],
+['Bella fragt','Welche drei Dinge kann dein Körper, für die du dankbar bist?','','bella'],
+['Bella fragt','In welchen Momenten vergisst du ganz, wie du aussiehst?','','bella'],
+['Bella fragt','An welchem Tag hat dir eine Zahl die Laune verdorben – und was war an dem Tag eigentlich schön?','','bella'],
+['Bella fragt','Was würdest du einer Freundin sagen, die sich wegen ihres Gewichts schlecht fühlt?','','bella'],
+['Bella fragt','Welches Kleidungsstück fühlt sich für dich an wie eine Umarmung?','','bella'],
+['Bella fragt','Wann hast du dich zuletzt richtig stark gefühlt?','','bella'],
+['Bella fragt','Wer in deinem Umfeld spricht freundlich über Körper, und was kannst du dir davon abschauen?','','bella'],
+['Bella fragt','Was möchtest du deinem Körper heute Gutes tun?','','bella'],
+['Bella fragt','Welchen Satz über deinen Körper möchtest du ab heute nicht mehr sagen?','','bella'],
+['Reality-Check', 'Ein Kilo sieht man nicht.', 'Andere bemerken kleine Schwankungen fast nie. Du siehst sie nur, weil du danach suchst.', 'mirror'],
+['Affirmation', 'Ich esse ohne schlechtes Gewissen.', '', 'pasta'],
+['Reality-Check', 'Hitze lässt dich anschwellen.', 'An warmen Tagen lagert der Körper oft mehr Wasser ein. Ringe und Schuhe sitzen enger. Das geht wieder vorbei.', 'sun'],
+['Übung', 'Mach es dir bequem', 'Öffne heute den Knopf, der drückt, oder wähle den gemütlicheren Stuhl. Dein Körper darf es bequem haben.', 'swing'],
+['Affirmation', 'Ich bin dankbar für meine Stärke.', '', 'dumb'],
+['Reality-Check', 'Verdauung braucht Zeit.', 'Was du gegessen hast, ist noch eine Weile im Körper unterwegs und wird mitgewogen. Das ist kein Gewicht, das bleibt.', 'clip'],
+['Frage', 'Was würdest du anziehen, wenn niemand urteilen würde?', 'Probier diese Woche eine kleine Version davon aus.', 'dress'],
+['Affirmation', 'Mein Körper verändert sich, und das ist in Ordnung.', '', 'butterfly'],
+['Tipp', 'Sprich über deinen Körper wie übers Wetter', 'Neutral und sachlich: „Heute fühle ich mich aufgebläht.“ Ohne Urteil, ohne Drama.', 'thoughts'],
+['Reality-Check', 'Manche Medikamente wiegen mit.', 'Einige Arzneimittel verändern Wassereinlagerung oder Appetit. Bei Fragen dazu ist deine Ärztin die richtige Ansprechpartnerin.', 'compass'],
+['Affirmation', 'Ich bin mehr als mein Spiegelbild.', '', 'mirror'],
+['Übung', 'Komplimente ohne Aussehen', 'Mach deinem Körper heute ein Kompliment, das nichts mit Aussehen zu tun hat. Zum Beispiel: „Du bist so ausdauernd.“', 'letter'],
+['Reality-Check', 'Werbebilder sind bearbeitet.', 'Licht, Pose und Retusche: Was du in Werbung siehst, ist inszeniert. Echte Körper haben Falten, Dellen und Narben.', 'magnify'],
+['Mutprobe', 'Lass die Waage morgen stehen', 'Ein Tag ohne Zahl. Beobachte, wie du dich dabei fühlst.', 'scale'],
+['Affirmation', 'Mein Bauch darf da sein.', '', 'nest'],
+['Reality-Check', 'Hormone schwanken, Gewicht auch.', 'Über den Monat und über die Lebensjahre verändern Hormone, wie viel Wasser der Körper hält. Das ist normal.', 'phases'],
+['Tipp', 'Bewegung zählt auch ohne Ergebnis', 'Ein Spaziergang ist wertvoll, auch wenn er nichts an der Zahl ändert. Er tut Kopf und Herz gut.', 'shoes'],
+['Affirmation', 'Ich darf genießen.', '', 'cupcake'],
+['Frage', 'Was hat dir dein Körper heute ermöglicht?', 'Eine Umarmung, ein Lachen, ein paar Schritte in der Sonne?', 'sunflower'],
+['Reality-Check', 'Muskelkater bringt Wasser mit.', 'Wenn Muskeln sich reparieren, lagern sie zusätzlich Wasser ein. Ein paar Tage später ist es wieder weg.', 'dumb'],
+['Affirmation', 'Ich bin stark, und das zeigt keine Waage.', '', 'mountain'],
+['Übung', 'Atmen spüren', 'Leg die Hand auf den Bauch und spür, wie er sich beim Atmen hebt. Das ist Leben, kein Makel.', 'breath'],
+['Tipp', 'Körperkommentare stoppen', 'Wenn jemand über dein Gewicht spricht, darfst du sagen: „Darüber möchte ich nicht reden.“', 'umbrella'],
+['Affirmation', 'Ich bin gut genug, heute schon.', '', 'medal'],
+['Reality-Check', 'Ein Festessen ist kein Rückschlag.', 'Ein üppiger Abend ändert langfristig wenig. Was zählt, ist dein Alltag, nicht ein einzelner Tag.', 'gift'],
+['Übung', 'Wohlwollend hinschauen', 'Schau in den Spiegel, als würdest du einen lieben Menschen ansehen. Freundlich, nicht prüfend.', 'mirror'],
+['Affirmation', 'Mein Körper erzählt meine Geschichte.', '', 'book'],
+['Reality-Check', 'Morgens bist du nicht „richtiger“.', 'Das Gewicht am Morgen ist nur eine andere Momentaufnahme. Keine Zahl ist die wahre.', 'moon'],
+['Tipp', 'Erinnerungen statt Zahlen', 'Notiere statt deines Gewichts lieber, was du diese Woche erlebt hast. Das ist es, was bleibt.', 'calendar'],
+['Affirmation', 'Ich darf mich zeigen.', '', 'balloons'],
+['Frage', 'Was würde sich ändern, wenn dein Körper dein Freund wäre?', 'Probier diese Haltung einen Tag lang aus.', 'lean'],
+['Reality-Check', 'Kleidung schrumpft manchmal wirklich.', 'Heißes Waschen und der Trockner machen Stoffe enger. Nicht immer bist du es, die sich verändert hat.', 'dress'],
+['Affirmation', 'Ich wähle Freundlichkeit statt Kritik.', '', 'kintsugi'],
+['Mutprobe', 'Ab ins Wasser', 'Geh schwimmen oder in die Sauna, auch wenn dir mulmig ist. Dein Körper darf das Wasser genießen.', 'boat'],
+['Tipp', 'Zahlenfreie Zone', 'Erklär dein Zuhause zur zahlenfreien Zone: kein Kalorienzählen, keine Waage im Bad.', 'house'],
+['Affirmation', 'Meine Beine tragen mich durchs Leben.', '', 'shoes'],
+['Reality-Check', 'Schlafmangel macht hungrig.', 'Wer zu wenig schläft, hat oft mehr Appetit. Das ist Biologie, kein fehlender Wille.', 'moon'],
+['Übung', 'Drei Atemzüge vor dem Spiegel', 'Bevor du dich bewertest: drei ruhige Atemzüge. Erst dann hinschauen.', 'candle'],
+['Affirmation', 'Ich bin vollständig.', '', 'planet'],
+['Frage', 'Welcher Teil deines Körpers hat heute ein Danke verdient?', 'Sag es ihm, innerlich oder laut.', 'bouquet'],
+['Reality-Check', 'Dein Gewicht sagt nichts über deine Disziplin.', 'Gene, Hormone, Lebensumstände, Medikamente: Vieles davon liegt nicht in deiner Hand.', 'key'],
+['Tipp', 'Lieblingsstück ändern lassen', 'Lass Kleidung an dich anpassen, statt dich an Kleidung anzupassen.', 'yarn'],
+['Affirmation', 'Ich bin wunderbar, mit allem, was dazugehört.', '', 'rainbow'],
+['Übung', 'Selbstumarmung', 'Leg beide Arme um dich und drück ein bisschen. Zehn Sekunden reichen.', 'nest'],
+['Reality-Check', 'Kurven haben eine Aufgabe.', 'Bauch, Hüften und Oberschenkel speichern Energie und schützen deine Organe. Sie sind kein Fehler.', 'leaves'],
+['Affirmation', 'Ich verdiene Ruhe, egal was ich wiege.', '', 'campfire'],
+['Mutprobe', 'Iss, was du dir sonst verbietest', 'Bewusst und mit Genuss. Kein Essen ist „verboten“.', 'pasta'],
+['Affirmation', 'Mein Körper und ich sind ein Team.', '', 'birds'],
+['Tipp', 'Lob andere nicht fürs Abnehmen', 'Lob Menschen für ihre Ideen, ihren Humor, ihre Art. So veränderst du auch deinen eigenen Blick.', 'letter'],
+['Affirmation', 'Ich bin heute freundlich zu mir.', '', 'tea']]},
+s:{k:'Ich brauche',t:'ein bisschen mehr Liebe für mich',items:[
+['Affirmation','Ich bin genug. Genau heute, genau so.','','spoon'],
+['Übung','Hand aufs Herz','Leg eine Hand auf dein Brustbein und atme dreimal tief ein und aus. Spür, wie die Hand sich hebt und senkt. Du bist für dich da.','breath'],
+['Frage','Wie würdest du mit deiner besten Freundin sprechen?','Nimm einen harten Gedanken, den du heute über dich hattest, und sag ihn so, wie du es zu ihr sagen würdest.','lean'],
+['Affirmation','Ich darf Fehler machen und bin trotzdem liebenswert.','','kintsugi'],
+['Tipp','Zehn Minuten nur für dich','Plane heute eine kleine Zeit ein, die niemandem nützt außer dir. Musik, ein Kaffee in der Sonne, ein Kapitel im Buch.','tea'],
+['Mutprobe','Nimm ein Kompliment an','Wenn dir heute jemand etwas Nettes sagt: kein Abwinken, kein Aber. Nur: Danke.','gift'],
+['Affirmation','Meine Bedürfnisse sind wichtig.','','water'],
+['Übung','Drei Dinge, die du an dir magst','Eine Eigenschaft, eine Fähigkeit, eine Kleinigkeit. Schreib sie auf einen Zettel und steck ihn in die Jackentasche.','letter'],
+['Tipp','Nein ist ein ganzer Satz','Sag heute einmal Nein zu etwas, das dir Energie raubt. Ohne lange Erklärung.','umbrella'],
+['Affirmation','Ich bin auf meiner Seite.','','medal'],
+['Frage','Was brauchst du gerade wirklich?','Ruhe, Bewegung, Nähe, Essen, frische Luft? Hör kurz hin und gib dir eine kleine Portion davon.','candle'],
+['Übung','Spiegelmoment','Schau dir heute in die Augen und sag einen freundlichen Satz zu dir. Es darf sich komisch anfühlen. Mach es trotzdem.','mirror'],
+['Affirmation','Ich behandle mich so liebevoll, wie ich andere behandle.','','balloons'],
+['Tipp','Feiere eine kleine Sache','Du hast heute etwas geschafft, auch wenn es klein war. Sag es laut. Das zählt.','cupcake'],
+['Affirmation','Ich muss mir Liebe nicht verdienen.','','bouquet'],
+['Affirmation','Ich darf mir Zeit lassen.','','snail'],
+['Übung','Schmetterlingsumarmung','Kreuze die Arme vor der Brust, die Hände auf den Schultern. Tippe eine Minute lang abwechselnd links und rechts. Das beruhigt.','butterfly'],
+['Tipp','Ein Lied nur für dich','Mach dein Lieblingslied an und hör es ganz, ohne nebenbei etwas anderes zu tun.','headphones'],
+['Affirmation','Ich vergebe mir.','','feather'],
+['Frage','Wann hast du dich zuletzt richtig wohlgefühlt?','Was war da anders? Was davon kannst du dir heute zurückholen?','window'],
+['Mutprobe','Bitte um Hilfe','Frag heute jemanden um Unterstützung bei etwas Kleinem. Du musst nicht alles allein schaffen.','bridge'],
+['Affirmation','Ich bin es wert, gut behandelt zu werden.','','gift'],
+['Übung','Deine innere Trainerin','Was würde dir eine liebevolle Trainerin jetzt sagen? Sag es dir selbst, mit ihrer Stimme.','compass'],
+['Tipp','Gönn dir eine echte Pause','Nicht scrollen, nicht aufräumen. Fünf Minuten Augen zu, Füße hoch.','moon'],
+['Affirmation','Ich darf stolz auf mich sein.','','mountain'],
+['Übung','Brief an dein jüngeres Ich','Was würdest du der jüngeren Version von dir sagen? Schreib ihr drei Sätze.','letter'],
+['Affirmation','Meine Gefühle sind berechtigt.','','shell'],
+['Tipp','Grenzen freundlich setzen','„Das schaffe ich heute nicht“ ist ein vollständiger und höflicher Satz.','umbrella'],
+['Frage','Was kannst du dir heute verzeihen?','Etwas Kleines reicht. Ein vergessener Anruf, ein ungeduldiger Moment.','kintsugi'],
+['Affirmation','Ich bin mein eigener sicherer Hafen.','','lighthouse'],
+['Übung','Wärme spüren','Halte eine warme Tasse in den Händen und spür nur die Wärme. Zehn Atemzüge lang.','tea'],
+['Mutprobe','Lob dich laut','Sag heute einmal laut: „Das habe ich gut gemacht.“ Gern auch vor dem Spiegel.','cupcake'],
+['Affirmation','Ich wachse in meinem eigenen Tempo.','','sprout'],
+['Tipp','Gut schlafen ist Selbstliebe','Leg heute das Handy eine halbe Stunde früher weg. Dein Morgen-Ich wird es dir danken.','candle'],
+['Affirmation','Ich darf glücklich sein.','','sunflower'],
+['Übung','Gute Eigenschaften sammeln','Frag zwei Menschen, was sie an dir schätzen. Schreib die Antworten auf und heb sie gut auf.','jar'],
+['Frage','Was würdest du tun, wenn du dich nicht beweisen müsstest?','Vielleicht ist genau das einen Versuch wert.','kite'],
+['Affirmation','Ich bin ein guter Mensch, auch an schlechten Tagen.','','thoughts'],
+['Tipp','Mach es dir schön','Zünde eine Kerze an, räum einen Platz frei, stell Blumen hin. Schöne Orte tun dir gut.','bouquet'],
+['Affirmation','Ich darf Platz für mich einfordern.','','leaves'],
+['Übung','Selbstmitgefühl in drei Sätzen','Das ist gerade schwer. Anderen geht es auch manchmal so. Ich darf freundlich zu mir sein.','breath'],
+['Mutprobe','Sag, was du brauchst','Teile einem Menschen heute ein Bedürfnis mit, klar und ohne dich dafür zu entschuldigen.','birds'],
+['Affirmation','Ich muss nicht perfekt sein, um geliebt zu werden.','','key'],
+['Tipp','Kleine Rituale','Ein fester Moment am Tag, der nur dir gehört: Tee am Morgen, ein Spaziergang am Abend.','campfire'],
+['Frage','Was sagst du dir, wenn etwas schiefgeht?','Und würdest du so auch mit einem Kind sprechen?','nest'],
+['Affirmation','Ich bin liebenswert, so wie ich bin.','','house'],
+['Übung','Nimm dich an die Hand','Leg eine Hand in die andere, als würdest du dich selbst an die Hand nehmen. Sag: Ich bin da.','yarn'],
+['Tipp','Streich ein „Sollte“','Such dir ein „Ich sollte“ von deiner Liste und streich es ersatzlos.','clip'],
+['Affirmation','Ich bin genug, auch ohne Leistung.','','swing'],
+['Mutprobe','Ein Abend nur für dich','Plane diese Woche einen Abend, an dem du nichts musst und alles darfst.','tree'],
+['Bella fragt','Was magst du an dir, das nichts mit Leistung zu tun hat?','','bella'],
+['Bella fragt','Wann warst du zuletzt richtig stolz auf dich?','','bella'],
+['Bella fragt','Was brauchst du heute, um gut für dich zu sorgen?','','bella'],
+['Bella fragt','Wie fühlt sich Selbstliebe für dich an?','','bella'],
+['Bella fragt','Welche Grenze möchtest du als Nächstes setzen?','','bella'],
+['Bella fragt','Wofür möchtest du dir heute danken?','','bella'],
+['Bella fragt','Welche Eigenschaft von dir unterschätzt du?','','bella'],
+['Bella fragt','Wie würde dein bester Tag in dieser Woche aussehen?','','bella'],
+['Bella fragt','Welche kleine Freude gönnst du dir zu selten?','','bella'],
+['Bella fragt','Was möchtest du dir selbst versprechen?','','bella'],
+['Affirmation', 'Ich bin wertvoll.', '', 'medal'],
+['Übung', 'Lieblingsduft', 'Riech bewusst an etwas, das du liebst: Kaffee, Lavendel, frische Wäsche. Ein kleiner Moment nur für dich.', 'bouquet'],
+['Tipp', 'Digitaler Feierabend', 'Schalte heute ab einer festen Uhrzeit die Benachrichtigungen aus. Dein Abend gehört dir.', 'moon'],
+['Affirmation', 'Ich darf langsam machen.', '', 'snail'],
+['Frage', 'Was hast du heute schon für dich getan?', 'Wenn noch nichts: Was könnte es in der nächsten Stunde sein?', 'tea'],
+['Mutprobe', 'Sag Ja zu dir', 'Sag heute einmal Ja zu etwas, worauf du Lust hast, ohne lange zu überlegen.', 'balloons'],
+['Affirmation', 'Ich bin freundlich zu mir, auch wenn ich müde bin.', '', 'candle'],
+['Übung', 'Den inneren Satz umdrehen', 'Ersetze „Ich bin so dumm“ durch „Ich lerne gerade“. Hör den Unterschied.', 'thoughts'],
+['Tipp', 'Tagebuch light', 'Schreib abends einen einzigen Satz: Was war heute gut an mir?', 'book'],
+['Affirmation', 'Ich vertraue mir.', '', 'key'],
+['Frage', 'Welches Talent hast du lange nicht genutzt?', 'Wie könntest du ihm diese Woche wieder Raum geben?', 'yarn'],
+['Übung', 'Füße auf den Boden', 'Spür beide Füße fest auf dem Boden. Du stehst. Du bist sicher.', 'tree'],
+['Affirmation', 'Ich bin es wert, Zeit für mich zu haben.', '', 'calendar'],
+['Tipp', 'Das schönste Glas', 'Trink dein Wasser heute aus deinem schönsten Glas. Kleine Gesten, große Wirkung.', 'jar'],
+['Mutprobe', 'Zeig etwas von dir', 'Teile heute etwas, das du gemacht hast: ein Foto, eine Zeichnung, eine Idee.', 'gift'],
+['Affirmation', 'Ich bin mutiger, als ich glaube.', '', 'mountain'],
+['Übung', 'Schultern lösen', 'Zieh die Schultern hoch zu den Ohren, halte kurz und lass sie mit einem Seufzer fallen. Dreimal.', 'breath'],
+['Tipp', 'Du darfst absagen', 'Wenn dir ein Termin zu viel ist, sag ihn rechtzeitig ab. Das ist fair, auch dir gegenüber.', 'umbrella'],
+['Affirmation', 'Ich halte zu mir.', '', 'anchor'],
+['Frage', 'Was würdest du dir heute wünschen, wenn alles ginge?', 'Welcher kleine Teil davon ist machbar?', 'hotair'],
+['Übung', 'Deine Wohlfühlecke', 'Richte dir eine Ecke ein, in der du gern sitzt: Decke, Licht, eine Pflanze.', 'window'],
+['Affirmation', 'Ich bin ein Geschenk für die Menschen um mich.', '', 'cupcake'],
+['Tipp', 'Pausen ohne schlechtes Gewissen', 'Pausen sind kein Luxus, sondern Teil guter Arbeit. Plane sie bewusst ein.', 'swing'],
+['Mutprobe', 'Bleib bei deiner Meinung', 'Vertritt heute freundlich deinen Standpunkt, auch wenn andere anders denken.', 'lighthouse'],
+['Affirmation', 'Meine Stimme zählt.', '', 'birds'],
+['Übung', 'Gute-Nacht-Satz', 'Sag dir vor dem Einschlafen: „Ich habe heute mein Bestes gegeben.“', 'moon'],
+['Frage', 'Wer gibt dir Kraft, und wie zeigst du es ihr oder ihm?', 'Vielleicht ist heute ein guter Tag für eine Nachricht.', 'plane'],
+['Affirmation', 'Ich achte auf meine Grenzen.', '', 'cactus'],
+['Tipp', 'Bewegung, die dir gefällt', 'Tanz in der Küche, streck dich im Bett, geh barfuß durchs Gras. Bewegung darf Freude machen.', 'shoes'],
+['Affirmation', 'Ich erlaube mir, Hilfe anzunehmen.', '', 'bridge'],
+['Übung', 'Fünf Minuten Stille', 'Setz dich hin, stell einen Timer und tu nichts. Gar nichts.', 'shell'],
+['Mutprobe', 'Gönn dir etwas Schönes', 'Kauf dir eine Blume, ein Lieblingsgebäck oder eine Postkarte. Einfach so.', 'sunflower'],
+['Affirmation', 'Ich bin geduldig mit mir.', '', 'sprout'],
+['Tipp', 'Vergleich dich mit dir selbst', 'Schau, wo du vor einem Jahr standest. Das ist der einzig faire Vergleich.', 'compass'],
+['Frage', 'Was würde dein Herz sagen, wenn es sprechen könnte?', 'Hör einen Moment lang zu.', 'mirror'],
+['Affirmation', 'Ich darf Fehler korrigieren und weitergehen.', '', 'kintsugi'],
+['Übung', 'Steckbrief der guten Seiten', 'Schreib einen Steckbrief über dich, nur mit Dingen, die du an dir magst.', 'clip'],
+['Tipp', 'Weniger ist mehr', 'Streich heute einen Punkt von deiner Liste und erlaube dir, ihn einfach nicht zu tun.', 'leaves'],
+['Affirmation', 'Ich darf leuchten.', '', 'campfire'],
+['Mutprobe', 'Lach über dich', 'Wenn dir heute ein Missgeschick passiert: Lach darüber, statt dich zu schimpfen.', 'kite'],
+['Affirmation', 'Ich bin auf einem guten Weg.', '', 'boat'],
+['Übung', 'Warme Hände', 'Reib die Handflächen aneinander, bis sie warm sind, und leg sie sanft auf dein Gesicht.', 'feather'],
+['Tipp', 'Sag öfter „Ich“', 'Teile deine Wünsche in Ich-Sätzen mit: „Ich brauche …“, „Ich wünsche mir …“', 'letter'],
+['Affirmation', 'Ich bin ein Original.', '', 'butterfly'],
+['Frage', 'Wann hast du zuletzt etwas nur zum Spaß gemacht?', 'Plane gleich die nächste Gelegenheit.', 'headphones'],
+['Übung', 'Eine Dankeskarte an dich', 'Schreib dir eine kleine Karte für etwas, das du dieses Jahr geschafft hast.', 'nest'],
+['Affirmation', 'Ich bin sanft und stark zugleich.', '', 'tree'],
+['Mutprobe', 'Zwinker dir zu', 'Zwinker dir heute einmal im Spiegel zu. Ganz ernsthaft.', 'mirror'],
+['Tipp', 'Gefühle dürfen sein', 'Wenn du traurig bist, darfst du traurig sein. Gefühle wollen gefühlt werden.', 'rainbow'],
+['Affirmation', 'Ich bin bei mir zu Hause.', '', 'house']]},
+p:{k:'Ich brauche',t:'gute Gedanken',items:[
+['Affirmation','Heute darf etwas Gutes passieren.','','bag'],
+['Übung','Drei gute Dinge','Schreib heute Abend drei Dinge auf, die gut waren. Auch winzige: der erste Kaffee, ein Lied, ein Sonnenstrahl.','jar'],
+['Tipp','Ein Gedanke ist keine Tatsache','Wenn ein harter Gedanke kommt, setz ein „Ich merke, dass ich denke …“ davor. Schon hast du ein bisschen Abstand.','thoughts'],
+['Affirmation','Ich kann wählen, worauf ich meinen Blick richte.','','sunflower'],
+['Frage','Worauf freust du dich diese Woche?','Wenn dir nichts einfällt: Plane dir jetzt etwas Kleines, auf das du dich freuen kannst.','calendar'],
+['Übung','5 – 4 – 3','Nenne fünf Dinge, die du siehst, vier, die du hörst, und drei, die du spürst. Das holt dich zurück ins Jetzt.','butterfly'],
+['Mutprobe','Mach jemandem ein Kompliment','Ehrlich und konkret. Gute Laune steckt an, auch dich selbst.','plane'],
+['Affirmation','Ich wachse an dem, was gerade schwer ist.','','sprout'],
+['Tipp','Ein Wort umtauschen','Ersetze heute „Ich muss“ durch „Ich darf“ oder „Ich entscheide mich“. Spür den Unterschied.','speech'],
+['Frage','Was hat heute schon funktioniert?','Dein Kopf sucht von Natur aus nach Problemen. Gib ihm den Auftrag, auch Gelungenes zu finden.','clip'],
+['Affirmation','Nach grauen Tagen kommt wieder Licht.','','rainbow'],
+['Übung','Kurz raus','Fünf Minuten an die frische Luft, Blick nach oben in den Himmel. Tageslicht und ein paar Schritte heben die Stimmung.','sun'],
+['Tipp','Dankbarkeit im Detail','Nicht „für meine Familie“, sondern „für den Anruf heute Morgen“. Konkretes wirkt stärker.','bee'],
+['Affirmation','Ich bin offen für schöne Überraschungen.','','hotair'],
+['Affirmation','Heute ist ein neuer Anfang.','','sun'],
+['Übung','Lächeln ohne Grund','Lächle eine Minute lang, auch wenn es sich albern anfühlt. Oft zieht die Stimmung nach.','balloons'],
+['Tipp','Gute Nachrichten sammeln','Schreib dir jeden Abend die beste Nachricht des Tages auf. Nach einer Woche hast du sieben.','jar'],
+['Affirmation','Ich vertraue darauf, dass sich Dinge fügen.','','bridge'],
+['Frage','Was war heute ein kleiner Lichtblick?','Halte ihn kurz fest. Er war echt.','candle'],
+['Übung','Atmen wie das Meer','Atme vier Zählzeiten ein, halte kurz an und atme sechs Zählzeiten aus. Wiederhole das fünfmal.','boat'],
+['Affirmation','In mir steckt mehr Kraft, als ich denke.','','mountain'],
+['Tipp','Musik als Stimmungshelfer','Stell dir eine Playlist mit Liedern zusammen, die dich sofort aufrichten.','headphones'],
+['Mutprobe','Probier etwas Neues','Ein neuer Weg zur Arbeit, ein neues Rezept, ein neues Café. Neues macht wach.','compass'],
+['Affirmation','Ich sehe das Gute, auch im Kleinen.','','magnify'],
+['Frage','Wofür bist du heute dankbar?','Drei Dinge. Was dir zuerst einfällt, zählt.','bouquet'],
+['Übung','Natur tanken','Such dir draußen einen Baum, eine Blume oder ein Stück Himmel und schau zwei Minuten einfach hin.','tree'],
+['Tipp','Gedankenkarussell stoppen','Wenn sich Gedanken im Kreis drehen: Steh auf, wechsle den Raum, trink ein Glas Wasser. Bewegung unterbricht die Schleife.','shoes'],
+['Affirmation','Ich darf leicht sein.','','feather'],
+['Mutprobe','Ruf jemanden an','Nicht schreiben, anrufen. Eine echte Stimme hebt die Laune, auf beiden Seiten.','birds'],
+['Affirmation','Mein Weg ist meiner.','','kite'],
+['Frage','Was hat dich zuletzt zum Lachen gebracht?','Erzähl es heute jemandem weiter.','cupcake'],
+['Übung','Anders hinschauen','Nimm eine Sache, die heute schiefging. Was kannst du daraus lernen oder mitnehmen?','kintsugi'],
+['Affirmation','Ich bin bereit für Gutes.','','gift'],
+['Tipp','Feste Sorgenzeit','Gib deinen Sorgen ein festes Zeitfenster von zehn Minuten. Danach dürfen sie bis morgen warten.','calendar'],
+['Affirmation','Jeder Tag hat etwas Schönes.','','window'],
+['Übung','Dein Glücksort','Stell dir einen Ort vor, an dem du glücklich warst. Was siehst, hörst und riechst du dort?','shell'],
+['Mutprobe','Sag Danke','Bedank dich heute bei jemandem für etwas, das selbstverständlich scheint.','letter'],
+['Affirmation','Ich lasse los, was ich nicht ändern kann.','','hotair'],
+['Frage','Was möchtest du in einem Jahr über heute sagen?','Vielleicht beginnt es mit einem kleinen Schritt.','lighthouse'],
+['Tipp','Licht rein','Öffne morgens als Erstes Vorhang und Fenster. Licht und frische Luft wecken die Sinne.','rainbow'],
+['Affirmation','Ich bin neugierig auf das, was kommt.','','planet'],
+['Übung','Erfolge sammeln','Schreib jeden kleinen Erfolg auf einen Zettel und sammle die Zettel an einem Ort.','clip'],
+['Affirmation','Ich habe schon so viel geschafft.','','medal'],
+['Tipp','Gesellschaft, die guttut','Verbring Zeit mit Menschen, nach denen du dich leichter fühlst.','lean'],
+['Mutprobe','Schreib dir selbst eine Nachricht','Etwas Ermutigendes, das du morgen früh lesen kannst. Stell dir eine Erinnerung.','plane'],
+['Affirmation','Ich bin Teil von etwas Schönem.','','nest'],
+['Frage','Welche Stärke hat dir dieses Jahr geholfen?','Benenne sie. Sie ist immer noch da.','anchor'],
+['Übung','Mini-Tanzpause','Ein Lied, laut, und dazu tanzen, egal wie. Drei Minuten, die den Tag drehen können.','swing'],
+['Affirmation','Ich wähle Hoffnung.','','campfire'],
+['Tipp','Freude einplanen','Trag dir diese Woche bewusst etwas Schönes in den Kalender ein.','butterfly'],
+['Bella fragt','Worüber hast du heute gelächelt?','','bella'],
+['Bella fragt','Was ist gerade gut in deinem Leben?','','bella'],
+['Bella fragt','Welcher Gedanke gibt dir Kraft, wenn es schwer wird?','','bella'],
+['Bella fragt','Auf welchen Moment freust du dich als Nächstes?','','bella'],
+['Bella fragt','Was hat dich in letzter Zeit positiv überrascht?','','bella'],
+['Bella fragt','Welcher Mensch bringt dich zum Strahlen – und warum?','','bella'],
+['Bella fragt','Was hast du in letzter Zeit Neues gelernt?','','bella'],
+['Bella fragt','Welcher Ort macht dich sofort glücklich?','','bella'],
+['Bella fragt','Was würdest du heute tun, wenn du keine Angst hättest?','','bella'],
+['Bella fragt','Welche drei Worte beschreiben den Menschen, der du sein möchtest?','','bella'],
+['Affirmation', 'Heute wähle ich Leichtigkeit.', '', 'feather'],
+['Übung', 'Wolken gucken', 'Schau eine Minute lang aus dem Fenster oder in den Himmel und beobachte die Wolken.', 'thoughts'],
+['Tipp', 'Gute-Laune-Liste', 'Schreib zehn Dinge auf, die dich zuverlässig aufheitern. Greif darauf zurück, wenn du sie brauchst.', 'clip'],
+['Affirmation', 'Ich ziehe Gutes an.', '', 'sunflower'],
+['Frage', 'Was ist heute besser gelaufen als gedacht?', 'Freu dich ruhig ein bisschen darüber.', 'rainbow'],
+['Mutprobe', 'Lächle jemanden an', 'An der Kasse, im Bus, auf der Straße. Oft kommt ein Lächeln zurück.', 'balloons'],
+['Affirmation', 'Ich bin offen für neue Wege.', '', 'compass'],
+['Übung', 'Fenstermomente', 'Schau heute dreimal bewusst aus dem Fenster und such jedes Mal etwas Schönes.', 'window'],
+['Tipp', 'Weniger Nachrichten, mehr Ruhe', 'Lies Nachrichten einmal am Tag statt ständig. Dein Kopf wird es dir danken.', 'moon'],
+['Affirmation', 'Ich habe allen Grund zur Zuversicht.', '', 'sun'],
+['Frage', 'Welche kleine Gewohnheit tut dir gut?', 'Wie kannst du sie öfter in deinen Tag einbauen?', 'tea'],
+['Übung', 'Dein Kraftsatz', 'Wähle einen Satz, der dir Mut macht, und kleb ihn auf einem Zettel an den Spiegel.', 'letter'],
+['Affirmation', 'Ich bin dankbar für diesen Tag.', '', 'bouquet'],
+['Mutprobe', 'Ein Lob an eine Fremde', 'Sag der Bedienung, dem Busfahrer oder der Nachbarin etwas Nettes.', 'plane'],
+['Tipp', 'Farbe tragen', 'Trag heute eine Farbe, die dich fröhlich macht.', 'dress'],
+['Affirmation', 'Ich schaffe das, Schritt für Schritt.', '', 'mountain'],
+['Übung', 'Rückblick am Abend', 'Lass den Tag vorbeiziehen und bleib bei den drei schönsten Momenten hängen.', 'calendar'],
+['Frage', 'Was möchtest du diese Woche feiern?', 'Auch Kleines verdient eine Feier.', 'cupcake'],
+['Affirmation', 'Ich bin voller Möglichkeiten.', '', 'planet'],
+['Tipp', 'Pflanz etwas', 'Ein Kräutertopf, eine Blumenzwiebel, ein Samen. Wachstum zu beobachten macht froh.', 'sprout'],
+['Mutprobe', 'Ein spontaner Ausflug', 'Fahr heute irgendwohin, wo du lange nicht warst, und sei es nur in einen anderen Park.', 'hotair'],
+['Affirmation', 'Ich lerne jeden Tag dazu.', '', 'book'],
+['Übung', 'Glücksfotos', 'Mach heute drei Fotos von Dingen, die dich froh machen.', 'jar'],
+['Tipp', 'Den besten Fall denken', 'Frag dich bei einem Problem: Was ist das Beste, das passieren könnte?', 'kite'],
+['Affirmation', 'Mein Lachen steckt an.', '', 'bee'],
+['Frage', 'Wer hat dir diese Woche gutgetan?', 'Sag es diesem Menschen.', 'birds'],
+['Übung', 'Wolkenbilder', 'Erfinde Geschichten zu Wolkenformen. Verspielte Gedanken lockern den Kopf.', 'thoughts'],
+['Affirmation', 'Ich glaube an mich.', '', 'medal'],
+['Tipp', 'Musik am Morgen', 'Starte den Tag mit einem Lied statt mit dem Handy-Feed.', 'headphones'],
+['Mutprobe', 'Schreib eine Postkarte', 'Ganz analog, an jemanden, der sich darüber freuen würde.', 'gift'],
+['Affirmation', 'Das Leben meint es gut mit mir.', '', 'lighthouse'],
+['Übung', 'Deine Superkräfte', 'Welche drei Stärken haben dich schon durch schwere Zeiten getragen? Schreib sie auf.', 'anchor'],
+['Frage', 'Wovon möchtest du mehr in deinem Leben?', 'Und was wäre ein erster kleiner Schritt dorthin?', 'bridge'],
+['Affirmation', 'Ich bin ein Lichtblick für andere.', '', 'candle'],
+['Tipp', 'Erzähl von deinen Erfolgen', 'Teile eine gute Nachricht mit jemandem. Geteilte Freude wächst.', 'lean'],
+['Übung', 'Bewusst schmecken', 'Iss heute einen Bissen ganz langsam und achte auf jeden Geschmack.', 'pasta'],
+['Affirmation', 'Ich darf träumen.', '', 'swing'],
+['Mutprobe', 'Sag Ja zu einer Einladung', 'Auch wenn das Sofa lockt. Begegnungen bringen oft gute Laune.', 'house'],
+['Tipp', 'Ein freier Platz', 'Räum eine kleine Ecke auf. Ein freier Platz macht auch den Kopf freier.', 'cactus'],
+['Affirmation', 'Ich bin genau dort, wo ich gerade sein soll.', '', 'nest'],
+['Frage', 'Welcher Duft macht dich glücklich?', 'Gönn ihn dir heute.', 'shell'],
+['Übung', 'Strecken wie eine Katze', 'Streck dich ausgiebig, gähne, räkle dich. Dein Körper wacht mit auf.', 'tree'],
+['Affirmation', 'Jeder Schritt zählt.', '', 'shoes'],
+['Tipp', 'Komplimente aufheben', 'Notiere Komplimente, die du bekommst, und lies sie an grauen Tagen.', 'magnify'],
+['Mutprobe', 'Lern etwas Neues', 'Ein Wort in einer anderen Sprache, ein Lied, ein neues Rezept.', 'key'],
+['Affirmation', 'In mir ist Sonne.', '', 'campfire'],
+['Frage', 'Was würde dir dein zukünftiges Ich heute raten?', 'Hör auf diese Stimme.', 'snail'],
+['Übung', 'Bring Blumen mit', 'Nimm dir von draußen etwas Grünes oder Blühendes mit nach Hause.', 'bouquet'],
+['Tipp', 'Lach öfter', 'Schau dir etwas Lustiges an: ein Video, alte Fotos, einen Comic.', 'butterfly'],
+['Affirmation', 'Ich freue mich auf morgen.', '', 'boat']]}
+};
+
+
+const IMGS=[{"f":"img/01.jpg","d":false,"c":"#e8ac9c"},{"f":"img/02.jpg","d":false,"c":"#d6d4e0"},{"f":"img/03.jpg","d":false,"c":"#b0b2c8"},{"f":"img/04.jpg","d":false,"c":"#c5d4d4"},{"f":"img/05.jpg","d":false,"c":"#d4bd96"},{"f":"img/06.jpg","d":false,"c":"#cec4c6"},{"f":"img/07.jpg","d":false,"c":"#d7c3c2"},{"f":"img/08.jpg","d":true,"c":"#4c4c66"},{"f":"img/09.jpg","d":false,"c":"#cfd1cc"},{"f":"img/10.jpg","d":false,"c":"#a4a5b7"},{"f":"img/11.jpg","d":false,"c":"#bab5ca"},{"f":"img/12.jpg","d":false,"c":"#cdd7d4"},{"f":"img/13.jpg","d":false,"c":"#c9c0ab"},{"f":"img/14.jpg","d":false,"c":"#e5d8b4"},{"f":"img/15.jpg","d":false,"c":"#d3a279"},{"f":"img/16.jpg","d":false,"c":"#dec2c6"},{"f":"img/17.jpg","d":false,"c":"#dedad7"},{"f":"img/18.jpg","d":false,"c":"#c8d5cd"},{"f":"img/19.jpg","d":false,"c":"#9b847e"},{"f":"img/20.jpg","d":false,"c":"#e2dbe9"},{"f":"img/21.jpg","d":false,"c":"#e6d9bf"},{"f":"img/22.jpg","d":false,"c":"#d4dbd3"},{"f":"img/23.jpg","d":false,"c":"#d4ccd6"},{"f":"img/24.jpg","d":true,"c":"#7c6162"},{"f":"img/25.jpg","d":false,"c":"#bec4b8"},{"f":"img/26.jpg","d":false,"c":"#b1bcb3"},{"f":"img/27.jpg","d":false,"c":"#dad1d9"},{"f":"img/28.jpg","d":true,"c":"#525068"},{"f":"img/29.jpg","d":true,"c":"#8c9088"},{"f":"img/30.jpg","d":false,"c":"#cdc8d5"},{"f":"img/31.jpg","d":false,"c":"#d2d2b9"},{"f":"img/32.jpg","d":false,"c":"#d1d0d3"},{"f":"img/33.jpg","d":false,"c":"#b7c7e1"},{"f":"img/34.jpg","d":false,"c":"#cccddd"},{"f":"img/35.jpg","d":false,"c":"#e0d2b9"},{"f":"img/36.jpg","d":false,"c":"#b5bdd2"},{"f":"img/37.jpg","d":false,"c":"#c9d1cb"},{"f":"img/38.jpg","d":true,"c":"#716d86"},{"f":"img/39.jpg","d":false,"c":"#dacada"},{"f":"img/40.jpg","d":false,"c":"#cce0ea"},{"f":"img/41.jpg","d":false,"c":"#cabcc6"},{"f":"img/42.jpg","d":false,"c":"#d6dceb"},{"f":"img/43.jpg","d":false,"c":"#cadacf"},{"f":"img/44.jpg","d":false,"c":"#c8dbd9"},{"f":"img/45.jpg","d":false,"c":"#dbcbd3"},{"f":"img/46.jpg","d":false,"c":"#c6ceda"},{"f":"img/47.jpg","d":false,"c":"#b0b7be"},{"f":"img/48.jpg","d":false,"c":"#c7c6c9"},{"f":"img/49.jpg","d":false,"c":"#d9cddc"},{"f":"img/50.jpg","d":false,"c":"#dacfe2"},{"f":"img/51.jpg","d":false,"c":"#c9d8cb"},{"f":"img/52.jpg","d":false,"c":"#dcd4e3"},{"f":"img/53.jpg","d":false,"c":"#c7cbe3"},{"f":"img/54.jpg","d":false,"c":"#d0cccb"},{"f":"img/55.jpg","d":true,"c":"#5c6284"},{"f":"img/56.jpg","d":false,"c":"#ebe7d9"},{"f":"img/57.jpg","d":false,"c":"#d2c2c1"},{"f":"img/58.jpg","d":false,"c":"#c8cdda"},{"f":"img/59.jpg","d":false,"c":"#cfced3"},{"f":"img/60.jpg","d":false,"c":"#ceccd4"},{"f":"img/61.jpg","d":false,"c":"#c1c7d0"}];
+const BELLA={f:'img/bella.jpg',d:false,c:'#b7c5cb'};
+const IMAP={"house":[57,41,25,8],"boat":[33,7],"book":[52,6,30],"moon":[55,28,10],"leaves":[18,22,43],"planet":[58,36,38],"kite":[40,27],"dumb":[26,12,20],"scale":[4,22],"pasta":[14,2],"compass":[60,15,9],"shoes":[15,16],"phases":[55,28,36],"dress":[21,17],"magnify":[12,18],"window":[49,24,2],"birds":[42,17,9],"spoon":[41,25],"breath":[44,43,37,4],"lean":[47,17,13,34],"kintsugi":[59,12,22],"tea":[47,14,32],"gift":[56,39,31],"water":[43,34,13],"letter":[61,6,16],"umbrella":[53,35,10],"medal":[58,39,26],"candle":[45,19,32],"balloons":[50,27,40],"cupcake":[56,2,31],"bouquet":[56,17,34],"mirror":[54,11,41],"bag":[21,31],"jar":[45,23,24],"thoughts":[44,24,36],"sunflower":[51,13,31],"calendar":[52,23,30],"butterfly":[59,21,9],"plane":[42,16,7],"sprout":[46,12,14],"speech":[61,6],"clip":[52,30,6],"rainbow":[50,31,21],"sun":[5,7],"bee":[51,13,18],"hotair":[27,40],"mountain":[60,26,20],"tree":[26,8,47],"lighthouse":[48,3,10],"snail":[59,23,4],"feather":[44,1,9],"nest":[47,8,25],"yarn":[32,2],"headphones":[1,5],"anchor":[3,33],"campfire":[55,29,38],"swing":[1,5,29],"shell":[37,33],"bridge":[57,15,3],"cactus":[30,4],"key":[57,39,20]};
+const USE={};for(const c of 'gsp')CATS[c].items.forEach(it=>{const m=it[3];it.k=USE[m]=(USE[m]??-1)+1});
+const scene=(c,i)=>{const it=CATS[c].items[i];if(it[3]==='bella')return BELLA;const L=IMAP[it[3]];return IMGS[L[it.k%L.length]-1]};
+// Konturen der Startknöpfe: gewellt, gekringelt, handgezeichnet
+function perim(w,h,m,r,step){const W=w-2*m,H=h-2*m,a=W-2*r,b=H-2*r,q=Math.PI*r/2,L=2*a+2*b+4*q,N=Math.round(L/step),out=[];
+  for(let n=0;n<N;n++){const s=n*L/N;let t=s,x,y,an;
+    if(t<a){x=m+r+t;y=m;an=-Math.PI/2}
+    else if((t-=a)<q){an=-Math.PI/2+t/r;x=w-m-r+r*Math.cos(an);y=m+r+r*Math.sin(an)}
+    else if((t-=q)<b){x=w-m;y=m+r+t;an=0}
+    else if((t-=b)<q){an=t/r;x=w-m-r+r*Math.cos(an);y=h-m-r+r*Math.sin(an)}
+    else if((t-=q)<a){x=w-m-r-t;y=h-m;an=Math.PI/2}
+    else if((t-=a)<q){an=Math.PI/2+t/r;x=m+r+r*Math.cos(an);y=h-m-r+r*Math.sin(an)}
+    else if((t-=q)<b){x=m;y=h-m-r-t;an=Math.PI}
+    else{t-=b;an=Math.PI+t/r;x=m+r+r*Math.cos(an);y=m+r+r*Math.sin(an)}
+    out.push([x,y,Math.cos(an),Math.sin(an),s])}return [out,L]}
+function shape(w,h,kind,ph=0,o={}){
+  const am=o.a??1,m=o.m??(kind==='curl'?16:12),r=Math.min(o.r??24,(h-2*m)/2-.5);
+  const [pts,L]=perim(w,h,m,r,kind==='curl'?1.2:2.5);let d='';
+  const per=L/Math.round(L/(o.per??(kind==='curl'?24:36)));
+  pts.forEach(([x,y,nx,ny,s],n)=>{let X=x,Y=y;
+    if(kind==='wave'){const o=6*am*Math.sin(2*Math.PI*s/per);X+=nx*o;Y+=ny*o}
+    else if(kind==='curl'){const f=2*Math.PI*s/per,A=7*am;X+=nx*A*(Math.sin(f)+.4)-ny*A*Math.cos(f);Y+=ny*A*(Math.sin(f)+.4)+nx*A*Math.cos(f)}
+    else{const o=am*2.6*Math.sin(2*Math.PI*s/L*3+ph)+1.4*Math.sin(2*Math.PI*s/L*11+ph*2)+.8*Math.sin(2*Math.PI*s/L*29+ph);X+=nx*o;Y+=ny*o}
+    d+=(n?'L':'M')+X.toFixed(1)+' '+Y.toFixed(1)});return d+'Z'}
+const ICON={
+g:`<svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="#3a2f48" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 9v29M15 40h18M9 14h30"/><path d="M9 14 4 26h10Z M39 14l-5 12h10Z" fill="#9fe0c4"/><path d="M24 20c-2.2-2.4-6-1-5 2 .6 1.8 3 3.6 5 5 2-1.4 4.4-3.2 5-5 1-3-2.8-4.4-5-2Z" fill="#5fbf8f"/></svg>`,
+s:`<svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="#3a2f48" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 41C11 33 6 26.5 6 19c0-5.4 4.2-9.6 9.2-9.6 3.8 0 6.8 2.1 8.8 5.2 2-3.1 5-5.2 8.8-5.2 5 0 9.2 4.2 9.2 9.6 0 7.5-5 14-18 22Z" fill="#ffb3c7"/><path d="M24 33c-6-4-8.6-7.4-8.6-10.6 0-2.5 1.9-4.4 4.2-4.4 1.9 0 3.4 1 4.4 2.6 1-1.6 2.5-2.6 4.4-2.6 2.3 0 4.2 1.9 4.2 4.4 0 3.2-2.6 6.6-8.6 10.6Z" fill="#ff7f9e"/></svg>`,
+p:`<svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="#3a2f48" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="9" fill="#ffd45e"/><path d="M24 5v5M24 38v5M5 24h5M38 24h5M10.6 10.6l3.5 3.5M33.9 33.9l3.5 3.5M37.4 10.6l-3.5 3.5M14.1 33.9l-3.5 3.5"/></svg>`};
+
+const CI={
+Affirmation:'<path d="M12 3l2.2 5.6L20 9.3l-4.5 3.8L17 19l-5-3.1L7 19l1.5-5.9L4 9.3l5.8-.7Z" fill="#ffd45e"/>',
+'Reality-Check':'<circle cx="12" cy="12" r="9" fill="#9fdcc8"/><path d="m7.5 12.3 3 3 6-6.3"/>',
+'Übung':'<path d="M12 20c-4 0-7-2.5-8-6 3 0 5.5 1.3 8 4 2.5-2.7 5-4 8-4-1 3.5-4 6-8 6Z" fill="#ffb3c7"/><path d="M12 18c-2-2.5-2.5-6 0-11 2.5 5 2 8.5 0 11Z" fill="#ffb3c7"/>',
+Frage:'<path d="M4 5h16v11H11l-4 4v-4H4Z" fill="#a8dcf5"/><path d="M10 9a2 2 0 1 1 2.5 2c-.4.2-.5.5-.5 1M12 14.2v.1"/>',
+Tipp:'<path d="M9 17h6M10 20h4M12 3a6 6 0 0 0-3.5 10.9c.4.3.5.7.5 1.1h6c0-.4.1-.8.5-1.1A6 6 0 0 0 12 3Z" fill="#fff3b0"/>',
+Mutprobe:'<path d="M13 2 5 13h6l-1 9 8-11h-6Z" fill="#ffb08a"/>',
+Mutmacher:'<path d="M12 20C5 15.5 3 12 3 8.8 3 6.3 5 4.3 7.3 4.3c1.9 0 3.6 1 4.7 2.7 1.1-1.7 2.8-2.7 4.7-2.7C19 4.3 21 6.3 21 8.8 21 12 19 15.5 12 20Z" fill="#ff9dbb"/>',
+'Bella fragt':'<path d="M4 5h16v11H11l-4 4v-4H4Z" fill="#fff"/><path d="M12 13.5c-2.5-1.6-3.5-2.8-3.5-4 0-1 .8-1.8 1.7-1.8.8 0 1.4.4 1.8 1 .4-.6 1-1 1.8-1 .9 0 1.7.8 1.7 1.8 0 1.2-1 2.4-3.5 4Z" fill="#e477c7"/>'};
+const cic=t=>`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CI[t]||''}</svg>`;
+const SHAPE={g:['wave','#d4f1e4'],s:['hand','#ffdbe8'],p:['dots','#fff0bd']};
+// Bella-Fragen nie direkt hintereinander: sie landen in zufälligen, verschiedenen Lücken nach normalen Impulsen
+const arrange=c=>{const ids=CATS[c].items.map((_,i)=>c+'-'+i),b=shuffle(ids.filter(id=>CATS[c].items[+id.slice(2)][3]==='bella')),n=shuffle(ids.filter(id=>CATS[c].items[+id.slice(2)][3]!=='bella'));const gaps=new Set(shuffle(n.map((_,i)=>i)).slice(0,b.length));const out=[];n.forEach((id,i)=>{out.push(id);if(gaps.has(i))out.push(b.pop())});return out};
+const IL={
+g:`<path d="M-10 70V44Q40 20 90 40T190 36T310 40V70Z" fill="#ffb9a8"/><path d="M-10 54Q60 34 130 52T310 50V70H-10Z" fill="#c6ecd6"/><path d="M60 46V28M228 44V24"/><circle cx="60" cy="22" r="7" fill="#fff"/><circle cx="60" cy="22" r="2.8" fill="#ffd45e"/><circle cx="228" cy="18" r="8" fill="#ff9dbb"/><circle cx="228" cy="18" r="3" fill="#ffd45e"/><circle cx="278" cy="14" r="9" fill="#ffd45e"/><path d="M146 18c-3-3-8-1-7 3 1 3 4 5 7 7 3-2 6-4 7-7 1-4-4-6-7-3Z" fill="#ff9dbb"/>`,
+s:`<path d="M-10 70V48Q50 30 110 46T230 42T310 46V70Z" fill="#ffc0d6"/><path d="M50 50V26M150 46V18M250 48V28M150 34l-12-6M250 40l10-6"/><path d="M42 26q0-12 8-12t8 12q-8 6-16 0Z" fill="#ff8fab"/><path d="M142 18q0-12 8-12t8 12q-8 6-16 0Z" fill="#ffd45e"/><path d="M242 28q0-12 8-12t8 12q-8 6-16 0Z" fill="#fff"/><path d="M96 22c-3-3-8-1-7 3 1 3 4 5 7 7 3-2 6-4 7-7 1-4-4-6-7-3Z" fill="#fff"/><path d="M200 14c-2.5-2.5-6.5-1-6 2.5.6 2.5 3.5 4 6 5.5 2.5-1.5 5.4-3 6-5.5.5-3.5-3.5-5-6-2.5Z" fill="#ff8fab"/>`,
+p:`<path d="M-10 66Q80 54 150 62T310 58V70H-10Z" fill="#c6ecd6"/><circle cx="250" cy="28" r="13" fill="#ffd45e"/><path d="M250 8V3M267 13l4-4M273 28h5M233 13l-4-4M227 28h-5"/><path d="M40 52a12 12 0 0 1 4-23 16 16 0 0 1 30 3 10 10 0 0 1 2 20Z" fill="#fff"/><path d="M150 50a9 9 0 0 1 3-17 12 12 0 0 1 22 2 7.5 7.5 0 0 1 1 15Z" fill="#fff"/><path d="M118 16q0 7 7 7q-7 0-7 7q0-7-7-7q7 0 7-7Z" fill="#ff9dbb"/><path d="M206 40q0 5 5 5q-5 0-5 5q0-5-5-5q5 0 5-5Z" fill="#fff"/>`};
+
+const W3F='c96f3ce8-c36c-4554-adb3-bd739a5d8b1a',MAIL='isaneff@me.com',SUBJ='Deine Frage in der App wurde beantwortet';
+const esc=t=>String(t).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const $=id=>document.getElementById(id);
+const home=$('home'),view=$('view'),art=$('art'),body=$('body'),heartBtn=$('heart'),favBtn=$('favBtn'),ansBtn=$('ansBtn'),ansSec=$('answers');
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch(e){return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const valid=id=>/^[gsp]-\d+$/.test(id)&&!!CATS[id[0]].items[+id.slice(2)];
+let favs=load('impulse-favs',[]).filter(valid);
+let answers=load('impulse-answers',{});for(const k in answers)if(!valid(k)||typeof answers[k]?.t!=='string')delete answers[k];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let deck=[],pos=0,mode='',kind='wave',picks=[],carry='';
+// Bild für eine Deck-Position: nie dasselbe Bild wie an der Position davor
+function pickAt(p){
+  for(let q=0;q<=p;q++){
+    if(picks[q])continue;
+    const prev=q>0?picks[q-1].f:carry,id=deck[q],c=id[0],i=+id.slice(2),it=CATS[c].items[i];
+    let im=scene(c,i);
+    if(im.f===prev&&it[3]!=='bella'){
+      const L=IMAP[it[3]],alt=L.map(n=>IMGS[n-1]).find(x=>x.f!==prev);
+      im=alt||IMGS[(IMGS.findIndex(x=>x.f===prev)+7)%IMGS.length];
+    }
+    picks[q]=im;
+  }
+  return picks[p];
+}
+
+$('picks').innerHTML=Object.entries(CATS).map(([id,c])=>`<button class="pick" data-c="${id}"><svg class="shape" aria-hidden="true"></svg><span class="row"><span class="ic">${ICON[id]}</span><span class="tx"><small>${c.k}</small><b>${c.t}</b></span></span></button>`).join('');
+const drawShapes=()=>{for(const b of document.querySelectorAll('.pick')){const w=b.clientWidth,h=b.clientHeight;if(!w)continue;const [kind,fill]=SHAPE[b.dataset.c],ph=b.dataset.c.charCodeAt(0),dots=kind==='dots',d=dots?shape(w,h,'hand',ph,{a:.3}):shape(w,h,kind,ph);
+  b.querySelector('.shape').innerHTML=`<path d="${d}" transform="translate(4 5)" fill="#3a2f48" opacity="${dots?.16:1}"/><path d="${d}" fill="${fill}" stroke="#3a2f48" stroke-linecap="round" stroke-linejoin="round" ${dots?'stroke-width="5.5" stroke-dasharray="0.1 11"':'stroke-width="3"'}/>`+(kind==='hand'?`<path d="${shape(w,h,'hand',ph+2.1)}" fill="none" stroke="#3a2f48" stroke-width="1.4" opacity=".55"/>`:'')}};
+const shapeObs=new ResizeObserver(drawShapes);shapeObs.observe($('picks'));
+
+const counts=()=>{favBtn.hidden=!favs.length;$('favN').textContent=favs.length;const n=Object.keys(answers).length;ansBtn.hidden=!n;$('ansN').textContent=n};
+counts();
+
+function show(){
+  const id=deck[pos],c=id[0],i=+id.slice(2),it=CATS[c].items[i],im=pickAt(pos);
+  view.style.setProperty('--c',im.c);art.src=im.f;view.dataset.card=im.d?'light':'dark';
+  const nx=deck[(pos+1)%deck.length];if(nx&&pos+1<deck.length){const pre=new Image();pre.src=pickAt(pos+1).f}
+  if(it[3]==='bella'){
+    body.innerHTML=`<span class="chip">${cic('Bella fragt')}Bella fragt</span><h2>${it[1]}</h2><textarea id="ans" rows="3" placeholder="Deine Antwort …" aria-label="Deine Antwort"></textarea><div class="saverow"><a class="save shp" id="send" href="#"><svg aria-hidden="true"></svg><span>Antwort mit Bella teilen</span></a><span class="st" id="st"></span></div>`;
+    const ta=$('ans'),st=$('st'),send=$('send');ta.value=answers[id]?.t||'';
+    const upd=()=>{const t=ta.value.trim();send.href=`mailto:${MAIL}?subject=${encodeURIComponent(SUBJ)}&body=${encodeURIComponent(`Bella fragt (${CATS[c].t}):\n${it[1]}\n\nAntwort:\n${t}`)}`};upd();
+    ta.addEventListener('input',()=>{st.textContent='';upd()});
+    send.addEventListener('click',async e=>{e.preventDefault();const t=ta.value.trim();if(!t){st.textContent='Schreib zuerst deine Antwort.';return}if(send.dataset.busy)return;
+      upd();answers[id]={t,d:new Date().toLocaleDateString('de-DE')};store('impulse-answers',answers);counts();send.dataset.busy=1;st.textContent='Wird gesendet …';
+      try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:W3F,subject:SUBJ,from_name:'Was brauchst du heute? – App',Thema:CATS[c].t,'Bellas Frage':it[1],Antwort:t})});
+        const j=await r.json().catch(()=>({}));if(!r.ok||j.success===false)throw 0;st.textContent='Mit Bella geteilt ✓';send.querySelector('span').textContent='Gesendet ✓'}
+      catch(err){st.textContent='Direkt senden ging nicht – dein Mail-Programm öffnet sich.';location.href=send.href}
+      finally{delete send.dataset.busy}});
+  }else body.innerHTML=`<span class="chip">${cic(it[0])}${it[0]}</span><h2>${it[1]}</h2>${it[2]?`<p>${it[2]}</p>`:''}`;
+  body.classList.remove('in');void body.offsetWidth;body.classList.add('in');
+  heartBtn.setAttribute('aria-pressed',favs.includes(id));
+  shapeBtns();
+}
+function open(c){
+  mode=c;deck=c==='fav'?favs.slice():arrange(c);picks=[];carry='';
+  if(!deck.length)return;pos=0;home.hidden=true;view.classList.add('on');show();
+  try{const r=document.documentElement.requestFullscreen?.();r&&r.catch(()=>{})}catch(e){}
+}
+function close(){view.classList.remove('on');home.hidden=false;counts();drawShapes();try{document.fullscreenElement&&document.exitFullscreen().catch(()=>{})}catch(e){}}
+function step(d){
+  pos+=d;
+  if(pos>=deck.length){pos=0;carry=pickAt(deck.length-1).f;picks=[];if(mode!=='fav'){const last=deck[deck.length-1];deck=arrange(mode);if(deck[0]===last)deck.push(deck.shift())}}
+  if(pos<0)pos=deck.length-1;
+  show();
+}
+function showAnswers(){
+  const ids=Object.keys(answers);
+  $('ansList').innerHTML=ids.length?ids.map(id=>{const it=CATS[id[0]].items[+id.slice(2)],a=answers[id];return `<article class="ans"><small>${esc(a.d||'')} · ${esc(CATS[id[0]].t)}</small><h3>${esc(it[1])}</h3><p>${esc(a.t)}</p><button class="del" data-id="${esc(id)}">Löschen</button></article>`}).join(''):'<p class="empty">Noch keine Antworten gespeichert.</p>';
+  home.hidden=true;ansSec.hidden=false;window.scrollTo(0,0);
+}
+$('ansList').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;delete answers[b.dataset.id];store('impulse-answers',answers);counts();showAnswers()});
+$('ansBack').addEventListener('click',()=>{ansSec.hidden=true;home.hidden=false;drawShapes()});
+ansBtn.addEventListener('click',showAnswers);
+$('picks').addEventListener('click',e=>{const b=e.target.closest('.pick');if(b)open(b.dataset.c)});
+favBtn.addEventListener('click',()=>open('fav'));
+$('back').addEventListener('click',close);
+$('next').addEventListener('click',()=>step(1));$('prev').addEventListener('click',()=>step(-1));
+$('tapR').addEventListener('click',()=>step(1));$('tapL').addEventListener('click',()=>step(-1));
+heartBtn.addEventListener('click',()=>{const id=deck[pos],k=favs.indexOf(id);k<0?favs.push(id):favs.splice(k,1);store('impulse-favs',favs);counts();heartBtn.setAttribute('aria-pressed',k<0)});
+document.addEventListener('keydown',e=>{if(!view.classList.contains('on')||e.target.tagName==='TEXTAREA')return;if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1);else if(e.key==='Escape')close()});
+let x0=0,y0=0,skip=false;
+view.addEventListener('touchstart',e=>{skip=!!e.target.closest('textarea,.saverow');x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+view.addEventListener('touchend',e=>{if(skip)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))step(dx<0?1:-1)},{passive:true});
+
+// Bild läuft hinter der Karte weiter: viewBox so wählen, dass die Szene über der Karte steht
+const sheet=document.querySelector('.sheet');
+function shapeBtns(){for(const el of view.querySelectorAll('.shp')){const w=el.clientWidth,h=el.clientHeight;if(!w)continue;const f=el.id==='next'?'#3a2f48':el.id==='send'?'#8fdcb1':'#fff';
+  const d=shape(w,h,'hand',el.id.length*1.7,{m:4,r:40,a:.45});
+  el.querySelector('svg').innerHTML=`<path d="${d}" fill="${f}" stroke="#3a2f48" stroke-width="2.5" stroke-linejoin="round"/>`}}
+const viewObs=new ResizeObserver(()=>shapeBtns());viewObs.observe(view);viewObs.observe(sheet);
+
+}
+</script>
+</body>
+</html>
